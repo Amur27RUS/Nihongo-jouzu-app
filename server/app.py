@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from flask import Flask, g, jsonify, request, send_file
 from werkzeug.middleware.proxy_fix import ProxyFix
+from server.fleet import summarize
 
 ROOT = Path(__file__).resolve().parent.parent
 ITERATIONS = 600_000
@@ -59,6 +60,8 @@ def create_app(config=None):
         DATABASE=os.environ.get('NIHONGO_DATABASE', str(ROOT / 'instance' / 'nihongo.sqlite3')),
         BEHIND_PROXY=os.environ.get('NIHONGO_BEHIND_PROXY') == '1',
         PUBLIC_ORIGIN=origin,
+        MONITOR_ORIGIN=os.environ.get('NIHONGO_MONITOR_ORIGIN', ''),
+        APP_ORIGINS=set(filter(None, os.environ.get('NIHONGO_APP_ORIGINS', '').split(','))),
         COOKIE_SECURE=origin.startswith('https://'),
         MAX_CONTENT_LENGTH=5 * 1024 * 1024,
         TRUSTED_HOSTS=[urlsplit(origin).hostname],
@@ -121,7 +124,11 @@ def create_app(config=None):
             if request.headers.get('X-Nihongo-Request') != '1':
                 return error('authRequestError', 403)
             # Custom header blocks cross-site form requests; no CORS is enabled.
-            if request.headers.get('Origin') not in (None, app.config['PUBLIC_ORIGIN']):
+            allowed_origins = [None, app.config['PUBLIC_ORIGIN']]
+            allowed_origins.extend(app.config['APP_ORIGINS'])
+            if request.path in ('/api/login', '/api/logout') or request.path.startswith('/api/monitor'):
+                allowed_origins.append(app.config['MONITOR_ORIGIN'])
+            if request.headers.get('Origin') not in allowed_origins:
                 return error('authRequestError', 403)
             if request.headers.get('Sec-Fetch-Site') == 'cross-site':
                 return error('authRequestError', 403)
@@ -307,16 +314,61 @@ def create_app(config=None):
         if not monitor_allowed(user):
             return error('monitorForbidden', 403)
         try:
-            data = json.loads(Path(app.config['MONITOR_FILE']).read_text())
+            server = request.args.get('server', 'primary')
+            paths = {'primary': Path(app.config['MONITOR_FILE']),
+                     'hostinger': Path(app.config['MONITOR_FILE']).parent / 'hostinger' / 'status.json'}
+            if server not in paths:
+                return error('monitorUnknownServer', 404)
+            data = json.loads(paths[server].read_text())
             generated = float(data['generated_at'])
             if not all(k in data for k in ('vpn', 'services', 'memory', 'disk', 'history')):
                 raise ValueError('Incomplete snapshot')
         except (OSError, ValueError, KeyError, TypeError):
             return error('monitorUnavailable', 503)
         data.pop('geo_cache', None)
-        data['stale'] = time.time() - generated > 90
+        data['stale'] = not 0 <= time.time() - generated <= 90
+        data['server_id'] = server
         data['server_time'] = time.time()
         return jsonify(data)
+
+    @app.get('/api/monitor/overview')
+    def monitor_overview():
+        user = current_user()
+        if not user:
+            return error('authExpired', 401)
+        if not monitor_allowed(user):
+            return error('monitorForbidden', 403)
+        now = time.time()
+        base = Path(app.config['MONITOR_FILE'])
+        servers = []
+        for key, name, description, path in [
+            ('primary', 'AdminVPS', 'Nihongo jouzu · TeamSpeak · VPN', base),
+            ('hostinger', 'Hostinger', 'amuru.tech · AmneziaWG', base.parent / 'hostinger/status.json')]:
+            result = dict(id=key, name=name, description=description, state='unavailable', generated_at=None)
+            try:
+                result.update(summarize(json.loads(path.read_text()), now))
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                pass
+            servers.append(result)
+        return jsonify(servers=servers, server_time=now)
+
+    @app.get('/api/monitor/uptime')
+    def monitor_uptime():
+        user = current_user()
+        if not user:
+            return error('authExpired', 401)
+        if not monitor_allowed(user):
+            return error('monitorForbidden', 403)
+        try:
+            path = Path(app.config['MONITOR_FILE']).with_name('uptime.json')
+            data = json.loads(path.read_text())
+            generated = float(data['generated_at'])
+            if not isinstance(data['services'], list):
+                raise ValueError('Invalid uptime snapshot')
+        except (OSError, ValueError, KeyError, TypeError):
+            return error('uptimeUnavailable', 503)
+        return jsonify(generated_at=generated, services=data['services'],
+                       stale=not 0 <= time.time()-generated <= 90)
 
     @app.post('/api/logout')
     def logout():

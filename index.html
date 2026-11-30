@@ -7,6 +7,7 @@
 <style>
 /* base reset: the page keeps clear of the phone's notch and home bar */
 :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+:root.lesson-active { padding-bottom: 0; }
 body { margin: 0; font: 14px system-ui, sans-serif; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
@@ -49,7 +50,8 @@ img { max-width: 100%; }
   --good: #5fcf8f; --good-bg: #173a2a; --good-edge: #3e9e68; --bad: #f07a80; --bad-bg: #42202a; --bad-edge: #b4525b; --sel-bg: #2a3060; --learn: #4a55a8; --xp-bar: #b88530;
   color-scheme: dark; }
 
-html, body { height: 100%; }
+html { height: 100%; height: 100dvh; box-sizing: border-box; }
+body { height: 100%; }
 body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 16px; font-weight: 500; -webkit-tap-highlight-color: transparent; overflow: hidden; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-user-select: none; user-select: none; }
@@ -243,6 +245,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .u-top small { color: var(--muted); font-weight: 600; font-size: 13px; }
 .u-body { display: flex; flex-direction: column; gap: 12px; padding-block: 8px 28px; }
 .drill .glyph { background: var(--good-bg); color: var(--good); }
+.vocab-block { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); }
+.vocab-table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--card); font-size: 14px; }
+.vocab-table caption { text-align: left; font-weight: 700; padding: 14px 12px 8px; }
+.vocab-table th, .vocab-table td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 10px 8px; overflow-wrap: anywhere; }
+.vocab-table tbody tr:last-child td { border-bottom: none; }
+.vocab-table th { color: var(--muted); font-size: 12px; }
+.vocab-table td:first-child { font-family: var(--font-jp); font-weight: 700; }
+.vocab-table small { display: block; color: var(--muted); margin-top: 4px; }
 .note-btn .glyph { background: var(--line); color: var(--ink); }
 .note { display: flex; flex-direction: column; gap: 10px; }
 .note h2 { margin: 0; font-size: 19px; font-weight: 800; text-wrap: balance; }
@@ -386,7 +396,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
 .intro .say { margin-top: 8px; }
 .intro .ex { position: absolute; top: 14px; right: 14px; font-size: 14px; padding: 2px 6px; }
 .intro-n { text-align: center; color: var(--muted); font-size: 13px; font-weight: 600; }
-.l-foot { border-top: 2px solid var(--line); background: var(--bg); padding-bottom: 14px; transition: background .2s, border-color .2s; }
+.l-foot { border-top: 2px solid var(--line); background: var(--bg); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); flex-shrink: 0; transition: background .2s, border-color .2s; }
 .l-foot.ok { background: var(--good-bg); border-color: var(--good); }
 .l-foot.bad { background: var(--bad-bg); border-color: var(--bad); }
 .l-foot-in { display: flex; flex-direction: column; gap: 12px; padding-top: 14px; }
@@ -513,6 +523,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
       </div>
       <div class="panel all" id="allProg"></div>
       <p class="sec" data-t="settings"></p>
+      <button class="btn" id="nativeAppSettings" type="button" data-t="settings" hidden></button>
       <div class="panel set">
         <b data-t="language"></b>
         <div class="set-chips" id="langList" role="group" data-t-aria="language">
@@ -578,6 +589,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
   <div class="scroll"><div class="u-body gut" id="uBody"></div></div>
 </section>
 
+<!-- LESSON VOCABULARY REFERENCE -->
+<section class="screen" id="cheatsheet" hidden>
+  <div class="u-top gut">
+    <button class="icon-btn" id="csBack" type="button" data-t-aria="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="ttl"><h1 data-t="cheatsheet"></h1><small id="csLesson"></small></div>
+  </div>
+  <div class="scroll"><div class="u-body gut" id="csBody"></div></div>
+</section>
+
 <!-- GRAMMAR NOTES -->
 <section class="screen story" id="note" hidden data-t-aria="notes">
   <div class="st-top gut">
@@ -612,6 +632,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     <button class="icon-btn" id="quitBtn" type="button" data-t-aria="quitAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
     <div class="prog" aria-hidden="true"><i id="prog"></i></div>
     <span class="hearts" id="hearts"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg><span id="heartsN">5</span></span>
+    <button class="icon-btn" id="lessonSettings" type="button" data-t-aria="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l1 3 3 1 2 3-2 2v3l-3 1-1 3h-4l-1-3-3-1v-3l-2-2 2-3 3-1z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
   </div>
   <div class="l-sub gut"><span id="count"></span><span class="combo" id="combo" aria-live="polite"></span></div>
   <main class="l-body gut"><div class="q" id="q" aria-live="polite"></div></main>
@@ -622,6 +643,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); ou
     </div>
   </footer>
 </section>
+
+<dialog class="auth-dialog" id="lessonSettingsDialog">
+  <h2 data-t="settings"></h2>
+  <div class="u-body">
+    <button class="btn" id="lessonSound" type="button"></button>
+    <button class="btn" id="lessonKanji" type="button"></button>
+    <button class="btn" id="lessonSettingsClose" type="button" data-t="cont"></button>
+  </div>
+</dialog>
 
 <!-- RESULT -->
 <section class="screen" id="result" hidden>
@@ -871,6 +901,7 @@ return [
  ]},
 
 { id: 'l5', name: 'Урок 5', sub: 'Прилагательные', glyph: '五', topics: [
+ { id:'l5kanjiWords', name:'Кандзи: путешествие', glyph:'漢', items:[["やま", "山", "yama", "гора", "山: やま; в 富士山 — さん", 0], ["かわ", "川", "kawa", "река", "川: かわ; в 小川 — がわ", 0], ["ふじさん", "富士山", "fujisan", "гора Фудзи", "山 здесь читается さん", 0], ["がんじつ", "元日", "ganjitsu", "первый день года", "元 здесь читается がん", 0], ["じもと", "地元", "jimoto", "родные места; местность", "元 здесь читается もと", 0], ["でんき", "電気", "denki", "электричество", "気 читается き", 0], ["きもち", "気持ち", "kimochi", "чувство; настроение", "気 читается き", 0], ["にんき", "人気", "ninki", "популярность", "気 читается き", 0], ["てんごく", "天国", "tengoku", "рай; небеса", "天 читается てん", 0], ["しりつだいがく", "私立大学", "shiritsu daigaku", "частный университет", "私 здесь читается し, не わたし", 0], ["たんぼ", "田んぼ", "tanbo", "рисовое поле", "田 читается た", 0], ["やまだ", "山田", "yamada", "Ямада (фамилия)", "山: やま; 田: だ", 0]]},
  { id:'nouns', name:'Существительные', glyph:'名', items:[
   ['たべもの','食べ物','tabemono','еда','',0],['のみもの','飲み物','nomimono','напиток','',0],['くだもの','果物','kudamono','фрукты','',0],
   ['やすみ','休み','yasumi','выходной; каникулы','',0],['りょこう','旅行','ryokou','путешествие','',0],['うみ','海','umi','море','',0],
@@ -912,6 +943,7 @@ return [
   ['そろそろ','','sorosoro','пора; потихоньку','そろそろ ねましょうか — пора спать',0]]}
  ],
  notes: [
+  {"t": "Кандзи урока 5: 山・川・元・気・天・私・今・田", "b": [{"p": "Чтение кандзи зависит от слова. Учите знак вместе с примером: 山 — やま, но 富士山 — ふじさん. Здесь показаны чтения с изученной страницы, а не полный словарь всех чтений."}, {"tb": {"h": ["Кандзи", "Значение", "Чтения", "Примеры"], "r": [["山", "гора", "さん / やま", "山（やま）・富士山（ふじさん）"], ["川", "река", "かわ・がわ", "川（かわ）・小川（おがわ）"], ["元", "начало; основа", "げん・がん / もと", "元気（げんき）・元日（がんじつ）"], ["気", "дух; состояние", "き", "天気（てんき）・人気（にんき）"], ["天", "небо", "てん", "天気（てんき）・天国（てんごく）"], ["私", "я; частный", "し / わたし", "私（わたし）・私立大学（しりつだいがく）"], ["今", "сейчас", "こん / いま", "今（いま）・今月（こんげつ）"], ["田", "рисовое поле", "た・だ", "田んぼ（たんぼ）・山田（やまだ）"]]}}, {"p": "У 今 есть особые чтения в целых словах: 今日（きょう）— сегодня, 今年（ことし）— этот год. Слово 元気（げんき）— бодрый; 天気（てんき）— погода. Не путайте их."}]},
   { t:'Прилагательные: настоящее время', b:[
    { tb:{ h:['','Утверждение','Отрицание'], r:[['い: やすい','やすいです — дешёвый','やすくないです · やすくありません'],['な: げんき','げんきです — здоров','げんきじゃないです · げんきじゃありません']] } },
    { p:'У い-прилагательных меняется окончание: い → くない. У な-прилагательных меняется связка: です → じゃないです.' }]},
@@ -949,6 +981,7 @@ return [
    { ex:[['がくしょくで ケーキを たべませんか？','Как насчёт поесть торт в столовой?'],['そろそろ ねましょうか','Пойдёмте потихоньку спать']] }]}
  ],
  drills: [
+  {"id": "l5kanjiRead", "name": "Кандзи: читаем слова", "glyph": "読", "items": [{"k": "Прочитай слово с кандзи", "jp": "山", "ru": "Выберите чтение слова", "a": "やま", "w": ["かわ", "いま", "わたし"], "ex": "山 → やま"}, {"k": "Прочитай слово с кандзи", "jp": "川", "ru": "Выберите чтение слова", "a": "かわ", "w": ["やま", "き", "てん"], "ex": "川 → かわ"}, {"k": "Прочитай слово с кандзи", "jp": "元気", "ru": "Выберите чтение слова", "a": "げんき", "w": ["てんき", "でんき", "にんき"], "ex": "元気 → げんき"}, {"k": "Прочитай слово с кандзи", "jp": "天気", "ru": "Выберите чтение слова", "a": "てんき", "w": ["げんき", "でんき", "にんき"], "ex": "天気 → てんき"}, {"k": "Прочитай слово с кандзи", "jp": "私", "ru": "Выберите чтение слова", "a": "わたし", "w": ["いま", "もと", "かわ"], "ex": "私 → わたし"}, {"k": "Прочитай слово с кандзи", "jp": "今", "ru": "Выберите чтение слова", "a": "いま", "w": ["やま", "かわ", "わたし"], "ex": "今 → いま"}, {"k": "Прочитай слово с кандзи", "jp": "山田", "ru": "Выберите чтение слова", "a": "やまだ", "w": ["やまた", "さんだ", "かわだ"], "ex": "山田 → やまだ"}, {"k": "Прочитай слово с кандзи", "jp": "田んぼ", "ru": "Выберите чтение слова", "a": "たんぼ", "w": ["だんぼ", "てんぼ", "さんぼ"], "ex": "田んぼ → たんぼ"}, {"k": "Прочитай слово с кандзи", "jp": "富士山", "ru": "Выберите чтение слова", "a": "ふじさん", "w": ["ふじやま", "ふじかわ", "ふじた"], "ex": "富士山 → ふじさん"}, {"k": "Прочитай слово с кандзи", "jp": "元日", "ru": "Выберите чтение слова", "a": "がんじつ", "w": ["げんじつ", "もとにち", "がんにち"], "ex": "元日 → がんじつ"}, {"k": "Прочитай слово с кандзи", "jp": "今月", "ru": "Выберите чтение слова", "a": "こんげつ", "w": ["いまつき", "こんつき", "いまげつ"], "ex": "今月 → こんげつ"}, {"k": "Прочитай слово с кандзи", "jp": "私立大学", "ru": "Выберите чтение слова", "a": "しりつだいがく", "w": ["わたしりつだいがく", "しりつたいがく", "しりつだいかく"], "ex": "私立大学 → しりつだいがく"}]},
   { id:'l5pres', name:'Прилагательные: отрицание', glyph:'否', gen:'adjPres' },
   { id:'l5past', name:'Прилагательные: прошедшее время', glyph:'過', gen:'adjPast' },
   { id:'l5sent', name:'Переведи предложение', glyph:'訳', items: ord('Собери перевод', [
@@ -1046,6 +1079,19 @@ const W = {
  'たくさん|': ['many; a lot'], '〜じかん|〜時間': ['… hours (duration)', 'いちじかん — one hour, no particle'],
  'ぐらい|': ['about; approximately', 'さんじかんぐらい — about three hours'], 'まえ|前': ['in front of', 'ホテルの まえ — in front of the hotel'],
  // Lesson 5
+ "やま|山": ["mountain"],
+ "かわ|川": ["river"],
+ "ふじさん|富士山": ["Mount Fuji"],
+ "がんじつ|元日": ["New Year’s Day"],
+ "じもと|地元": ["hometown; local area"],
+ "でんき|電気": ["electricity"],
+ "きもち|気持ち": ["feeling; mood"],
+ "にんき|人気": ["popularity"],
+ "てんごく|天国": ["heaven"],
+ "しりつだいがく|私立大学": ["private university"],
+ "たんぼ|田んぼ": ["rice field"],
+ "やまだ|山田": ["Yamada (surname)"],
+
  'たべもの|食べ物': ['food'], 'のみもの|飲み物': ['drink'], 'くだもの|果物': ['fruit'], 'やすみ|休み': ['holiday; day off'],
  'りょこう|旅行': ['travel; trip'], 'うみ|海': ['sea'], 'サーフィン|': ['surfing'], 'おみやげ|お土産': ['souvenir'], 'バス|': ['bus'],
  'てんき|天気': ['weather'], 'しゅくだい|宿題': ['homework'], 'テスト|': ['test; exam'], 'たんじょうび|誕生日': ['birthday'],
@@ -1101,14 +1147,14 @@ return {
     l3verbs: ['Verbs', 'どうし'], l3adv: ['Frequency adverbs', 'ひんどの ふくし'],
     week: ['Days of the week', 'ようび'], dates: ['Days of the month', 'ひづけ'], months: ['Months', 'つき'], time: ['Time words', 'ときの ことば'],
     l4words: ['Words from the grammar', 'ぶんぽうの ことば'],
-    nouns: ['Nouns', 'めいし'], iadj: ['い-adjectives', 'い けいようし'], naadj: ['な-adjectives', 'な けいようし'], verbs: ['Verbs', 'どうし'], adv: ['Adverbs and counters', 'ふくし・じょすうし'], l5more: ['From the slides: movies, cafés, family', 'スライドの ことば']
+    nouns: ['Nouns', 'めいし'], iadj: ['い-adjectives', 'い けいようし'], naadj: ['な-adjectives', 'な けいようし'], verbs: ['Verbs', 'どうし'], adv: ['Adverbs and counters', 'ふくし・じょすうし'], l5kanjiWords: ['Kanji: travel', 'かんじ：りょこう'], l5more: ['From the slides: movies, cafés, family', 'スライドの ことば']
   },
   drills: {
     l3conj: ['Verb forms: 〜ます and 〜ません', 'どうし：〜ます・〜ません'], l3part: ['Particles を で に へ', 'じょし を で に へ'],
     l3time: ['Time: is に needed?', 'じかんと に'], l3order: ['Word order', 'ごじゅん'],
     l4aru: ['あります or います', 'あります・います'], l4past: ['Past: 〜ました and 〜ませんでした', 'かこけい'],
     l4part: ['も, と, で and duration', 'も・と・で'], l4order: ['Build the sentence', 'ぶんを つくる'],
-    l5pres: ['Adjectives: negative', 'けいようし：ひてい'], l5past: ['Adjectives: past tense', 'けいようし：かこ'], l5sent: ['Translate the sentence', 'ほんやく'],
+    l5kanjiRead: ['Kanji: reading words', 'かんじの よみかた'], l5pres: ['Adjectives: negative', 'けいようし：ひてい'], l5past: ['Adjectives: past tense', 'けいようし：かこ'], l5sent: ['Translate the sentence', 'ほんやく'],
     l5adjn: ['Adjective + noun', 'けいようし＋めいし'], l5suki: ['すき and きらい', 'すき・きらい'],
     l5let: ['Let’s: 〜ましょう and 〜ませんか', 'さそう：〜ましょう・〜ませんか'], l5order2: ['Build the sentence: new topics', 'ぶんを つくる 2']
   }
@@ -1208,6 +1254,7 @@ const ru = {
   streakExtendedSub: n => `${n} ${ruP(n, 'день', 'дня', 'дней')} подряд. Возвращайся завтра, чтобы не потерять её.`,
   // lesson page
   unitReview: n => `Повторить ${n} ${ruP(n, 'слово', 'слова', 'слов')}`, unitLearn: 'Учить новые слова урока', unitTrain: 'Тренировать слова урока',
+  cheatsheet: 'Шпаргалка', csWord: 'Слово', csReading: 'Чтение', csTranslation: 'Перевод',
   unitMeta: (due, part, fresh) => `Повторить: ${due} · учится: ${part} · новых: ${fresh}`, byTopic: 'Слова по темам · выучено / всего',
   dueBadge: n => `повторить: ${n}`, topicAria: (name, a, b, due, done) => `${name}: выучено ${a} из ${b}` + (due ? `, повторить ${due}` : '') + (done ? ', пройдена без ошибок' : ''),
   grammar: 'Грамматика', notesBtn: 'Конспект урока', notesN: n => `${n} ${ruP(n, 'тема', 'темы', 'тем')}`,
@@ -1319,6 +1366,7 @@ const en = {
   streakStartedSub: 'Day one is done. Come back tomorrow and it will grow.',
   streakExtendedSub: n => `${n} days in a row. Come back tomorrow to keep it going.`,
   unitReview: n => `Review ${n} ${enP(n, 'word', 'words')}`, unitLearn: 'Learn new words', unitTrain: 'Practice the words',
+  cheatsheet: 'Word list', csWord: 'Word', csReading: 'Reading', csTranslation: 'Translation',
   unitMeta: (due, part, fresh) => `Due: ${due} · learning: ${part} · new: ${fresh}`, byTopic: 'Words by topic · learned / total',
   dueBadge: n => `due: ${n}`, topicAria: (name, a, b, due, done) => `${name}: ${a} of ${b} learned` + (due ? `, ${due} due` : '') + (done ? ', passed without mistakes' : ''),
   grammar: 'Grammar', notesBtn: 'Lesson notes', notesN: n => `${n} ${enP(n, 'topic', 'topics')} · in Russian`,
@@ -1426,6 +1474,7 @@ const ja = {
   streakStartedSub: '1日め クリア。あしたも きて ください。',
   streakExtendedSub: n => `${n}日 れんぞく。あしたも きて、とぎれないように しよう。`,
   unitReview: n => `ふくしゅう：${n}`, unitLearn: 'あたらしい ことばを まなぶ', unitTrain: 'ことばを れんしゅう',
+  cheatsheet: '単語一覧', csWord: '単語', csReading: '読み方', csTranslation: '意味',
   unitMeta: (due, part, fresh) => `ふくしゅう：${due} · がくしゅうちゅう：${part} · あたらしい：${fresh}`, byTopic: 'トピックべつの ことば · おぼえた / ぜんぶ',
   dueBadge: n => `ふくしゅう：${n}`, topicAria: (name, a, b, due, done) => `${name}：おぼえた ${a} / ${b}` + (due ? `、ふくしゅう ${due}` : '') + (done ? '、クリア' : ''),
   grammar: 'ぶんぽう', notesBtn: 'レッスンの ノート', notesN: n => `${n} トピック · ロシアご`,
@@ -1737,7 +1786,8 @@ function setSync(s) { syncState = s; $('sync').className = 'sync ' + SYNC_TEXT[s
 async function api(path, method = 'GET', body, userId) {
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch('/api/' + path, {
+    const apiBase = /^\/nihongo(?:\/|$)/.test(window.location.pathname) ? '/nihongo/api/' : '/api/';
+    const response = await fetch(apiBase + path, {
       method, credentials: 'same-origin', signal: controller.signal,
       headers: { 'Content-Type': 'application/json', 'X-Nihongo-Request': '1', ...(userId ? { 'X-Nihongo-User': userId } : {}) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) })
@@ -1889,12 +1939,13 @@ function sayBtn(text) {
 let screen = 'home';
 const U = { id: COURSE[0].id };
 function show(id) {
-  screen = id; ['home', 'unit', 'note', 'dict', 'profile', 'lesson', 'result'].forEach(s => { $(s).hidden = s !== id; });
+  document.documentElement.classList.toggle('lesson-active', id === 'lesson');
+  screen = id; ['home', 'unit', 'cheatsheet', 'note', 'dict', 'profile', 'lesson', 'result'].forEach(s => { $(s).hidden = s !== id; });
   $('tabs').hidden = id === 'lesson' || id === 'result' || id === 'note';
   const tab = id === 'dict' || id === 'profile' ? id : 'home';
   document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
-function refresh() { if (screen === 'home') renderHome(); else if (screen === 'unit') renderUnit(); else if (screen === 'dict') renderDict(); else if (screen === 'profile') renderProfile(); }
+function refresh() { if (screen === 'home') renderHome(); else if (screen === 'unit') renderUnit(); else if (screen === 'cheatsheet') renderCheatsheet(); else if (screen === 'dict') renderDict(); else if (screen === 'profile') renderProfile(); }
 function goHome() { renderHome(); show('home'); }
 function goUnit(id) { if (id) U.id = id; renderUnit(); show('unit'); }
 function goBack() { if (L.origin === 'unit') goUnit(); else if (L.origin === 'dict') { renderDict(); show('dict'); } else goHome(); }
@@ -2066,7 +2117,11 @@ function renderUnit() {
   go.textContent = due ? t('unitReview', due) : c.fresh ? t('unitLearn') : t('unitTrain');
   go.onclick = () => startSmart(l.id);
   panel.append(hd, segBar(ws), el('span', 'meta', t('unitMeta', due, c.part, c.fresh)), go);
-  body.append(panel, el('p', 'sec', t('byTopic')));
+  const reference = bigRow('note-btn', '辞', t('cheatsheet'), t('wordsN', ws.length), null, '', false, () => {
+    renderCheatsheet(); show('cheatsheet'); $('cheatsheet').querySelector('.scroll').scrollTop = 0;
+  });
+  reference.id = 'uCheatsheet';
+  body.append(panel, reference, el('p', 'sec', t('byTopic')));
   l.topics.forEach(tp => {
     const tw = WORDS.filter(w => w.topic === tp.id), tc = counts(tw), done = !!S.passed[tp.id];
     const td = tw.filter(isDue).length;
@@ -2087,6 +2142,26 @@ function renderUnit() {
     row.dataset.drill = d.id; body.append(row);
   });
   if (!l.notes && !l.drills) body.append(el('p', 'legend', t('onlyWords')));
+}
+function renderCheatsheet() {
+  const lesson = lessonOf(U.id), body = $('csBody'); body.replaceChildren();
+  $('csLesson').textContent = lname(lesson) + ' · ' + t('wordsN', wordsOf(lesson.id).length);
+  lesson.topics.forEach(topic => {
+    const table = el('table', 'vocab-table'), head = el('thead'), header = el('tr'), rows = el('tbody');
+    table.append(el('caption', '', tname(topic)));
+    ['csWord', 'csReading', 'csTranslation'].forEach(key => {
+      const cell = el('th', '', t(key)); cell.scope = 'col'; header.append(cell);
+    });
+    head.append(header);
+    WORDS.filter(word => word.lesson === lesson.id && word.topic === topic.id).forEach(word => {
+      const row = el('tr'), written = el('td', '', word.kanji || word.kana), reading = el('td', '', word.kana);
+      written.lang = 'ja'; reading.lang = 'ja';
+      const roman = el('small', '', word.romaji); roman.lang = 'ja-Latn'; reading.append(roman);
+      row.append(written, reading, el('td', '', word.gl)); rows.append(row);
+    });
+    table.append(head, rows);
+    const block = el('div', 'vocab-block'); block.append(table); body.append(block);
+  });
 }
 // ---------- Notes as stories: one idea per screen, tap to move ----------
 const ST = { slides: [], i: 0, topics: 0 };
@@ -2657,7 +2732,24 @@ $('rAgain').onclick = () => {
   else startSmart(L.lessonId || undefined);
 };
 $('rHome').onclick = goBack;
+function renderLessonSettings() {
+  $('lessonSound').textContent = t('sound') + ': ' + t(PREF.sound ? 'on' : 'off');
+  $('lessonSound').setAttribute('aria-pressed', String(!!PREF.sound));
+  $('lessonKanji').textContent = t('kanji') + ': ' + t(PREF.kanji ? 'on' : 'off');
+  $('lessonKanji').setAttribute('aria-pressed', String(!!PREF.kanji));
+}
+$('nativeAppSettings').hidden = !window.webkit?.messageHandlers?.nihongoUI;
+$('nativeAppSettings').onclick = () => window.webkit?.messageHandlers?.nihongoUI?.postMessage('settings');
+$('lessonSettings').onclick = () => {
+  const bridge = window.webkit?.messageHandlers?.nihongoUI;
+  if (bridge) { bridge.postMessage('settings'); return; }
+  renderLessonSettings(); $('lessonSettingsDialog').showModal();
+};
+$('lessonSound').onclick = () => { PREF.sound = !PREF.sound; ls.set(KEY_PREF, PREF); renderLessonSettings(); };
+$('lessonKanji').onclick = () => { PREF.kanji = PREF.kanji === false; ls.set(KEY_PREF, PREF); renderLessonSettings(); };
+$('lessonSettingsClose').onclick = () => $('lessonSettingsDialog').close();
 $('uBack').onclick = goHome;
+$('csBack').onclick = () => goUnit();
 $('nBack').onclick = () => goUnit();
 $('stPrev').onclick = () => stGo(-1);
 $('stNext').onclick = () => stGo(1);
@@ -2689,13 +2781,14 @@ $('kanjiBtn').onclick = () => { PREF.kanji = PREF.kanji === false; ls.set(KEY_PR
 $('dq').oninput = e => { D.q = e.target.value; D.open = null; renderDictList(); };
 $('dTrain').onclick = () => { const ws = dictWords(); startLesson(pickWeak(ws, 8), { title: t('tDict'), kind: 'custom', pool: ws }); };
 addEventListener('keydown', e => {
+  if (screen === 'cheatsheet' && e.key === 'Escape') { goUnit(); return; }
   if (screen === 'note') {
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stGo(1); }
     else if (e.key === 'ArrowLeft') stGo(-1);
     else if (e.key === 'Escape') goUnit();
     return;
   }
-  if (screen !== 'lesson' || document.querySelector('.sheet-bg')) return;
+  if (screen !== 'lesson' || document.querySelector('dialog[open], .sheet-bg')) return;
   const onBtn = e.target.closest && e.target.closest('button');
   if (e.key === 'Enter' && !onBtn) { e.preventDefault(); if (!act.hidden && !act.disabled) act.click(); return; }
   if (L.answered) return;

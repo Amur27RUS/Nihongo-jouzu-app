@@ -1,0 +1,39 @@
+amuru.tech {
+    encode zstd gzip
+    handle /nihongo {
+        root * /opt/nihongo-frontend
+        rewrite * /index.html
+        header Cache-Control "no-cache"
+        file_server
+    }
+    handle_path /nihongo/* {
+        @api path /api/session /api/login /api/logout /api/register /api/progress
+        handle @api {
+            reverse_proxy https://78-17-240-144.sslip.io {
+                header_up Host 78-17-240-144.sslip.io
+            }
+        }
+        @page path / /index.html
+        handle @page {
+            root * /opt/nihongo-frontend
+            header Cache-Control "no-cache"
+            file_server
+        }
+        handle {
+            respond "Not found" 404
+        }
+    }
+    @monitor path /status /monitor-assets/* /api/session /api/login /api/logout /api/monitor /api/monitor/*
+    handle @monitor {
+        reverse_proxy https://78-17-240-144.sslip.io {
+            header_up Host 78-17-240-144.sslip.io
+        }
+    }
+    handle / {
+        header Content-Type "text/html; charset=utf-8"
+        respond "<p>おはよう</p>" 200
+    }
+    handle {
+        respond "Not found" 404
+    }
+}

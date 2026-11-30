@@ -1,0 +1,25 @@
+name: uptime-kuma
+services:
+  kuma:
+    image: louislam/uptime-kuma:2@sha256:8e4b6bef96417ec98a35dc103c99cc64fc229a01e584e56d95d9004d2003c02a
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:3001:3001'
+    volumes:
+      - ./data:/app/data
+    environment:
+      TZ: Europe/Moscow
+      UPTIME_KUMA_DB_TYPE: sqlite
+    networks:
+      nihongo:
+        aliases: [uptime-kuma]
+    mem_limit: 384m
+    cpus: 0.75
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+networks:
+  nihongo:
+    external: true
+    name: nihongo-jouzu_default

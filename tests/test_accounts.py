@@ -132,6 +132,23 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(r.status_code, 201)
         self.assertIn('Secure;', r.headers['Set-Cookie'])
 
+    def test_shared_progress_from_second_allowed_origin(self):
+        self.app.config['APP_ORIGINS'] = {'https://amuru.tech'}
+        user = self.register()
+        self.assertEqual(self.put(user, self.progress()).status_code, 200)
+        second = self.app.test_client()
+        headers = {**self.headers, 'Origin': 'https://amuru.tech'}
+        login = self.post('login', {'login':'learner', 'code':'secret-code-123'}, client=second, headers=headers)
+        self.assertEqual(login.status_code, 200)
+        self.assertEqual(second.get('/api/progress', headers={'X-Nihongo-User':user['id']}).json['progress'], self.progress())
+        saved = second.put('/api/progress', json={'progress': self.progress(25), 'revision': 1},
+                           headers={**headers, 'X-Nihongo-User':user['id']})
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(self.client.get('/api/progress', headers={'X-Nihongo-User':user['id']}).json['progress'], self.progress(25))
+        rejected = second.put('/api/progress', json={'progress': self.progress(99), 'revision': 2},
+                              headers={**headers, 'Origin':'https://evil.example', 'X-Nihongo-User':user['id']})
+        self.assertEqual(rejected.status_code, 403)
+
 
 if __name__ == '__main__':
     unittest.main()

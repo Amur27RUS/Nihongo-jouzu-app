@@ -1,0 +1,14 @@
+[Unit]
+Description=Send daily VPS report to Telegram
+ConditionPathExists=/opt/uptime-kuma/telegram.env
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/uptime-kuma/telegram.env
+ExecStart=/usr/bin/python3 /opt/uptime-kuma/daily_report.py send
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/uptime-kuma
+TimeoutStartSec=60

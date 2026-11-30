@@ -1,0 +1,19 @@
+[Unit]
+Description=Restore VPS Docker networks and start existing services
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+Before=nihongo-monitor.service kuma-sample.service
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/nihongo-jouzu/deploy/restore-vps-services.py
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=30
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target
