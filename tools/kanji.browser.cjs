@@ -120,15 +120,15 @@ const assert = require('node:assert/strict');
       else {
         if (q.target) {
           for (const tile of q.target)
-            await page.locator('.bank .tile:not(.ghost)').getByText(tile, { exact: true }).first().tap();
-        } else await page.tap('.opt[data-v="' + q.answer + '"]');
-        await page.tap('#act');
+            await page
+              .locator('.bank .tile:not(.ghost)')
+              .getByText(tile, { exact: true })
+              .first()
+              .click();
+        } else await page.locator('.opt[data-v="' + q.answer + '"]').click();
+        await page.locator('#act').click();
       }
-      if (i < 14) {
-        const next = page.locator('#foot.ok #act');
-        if (q.type === 'characterWrite') await next.click();
-        else await next.tap();
-      }
+      if (i < 14) await page.locator('#foot.ok #act').click();
     }
     await page.waitForSelector('#result');
     assert.deepEqual(counts, { trace: 3, guided: 3, write: 4, missing: 1 });
