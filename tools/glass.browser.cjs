@@ -149,13 +149,14 @@ const path = require('node:path');
         await page.waitForSelector('#unitGrammar [data-drill]');
         assert.equal(await selected(), 'unitGrammar');
         assert.deepEqual(await sections.boundingBox(), bounds);
-        assert.ok(
-          await sections.evaluate((n) =>
-            [...n.querySelectorAll('button')].every(
-              (b) => b.offsetHeight >= 44 && b.scrollWidth <= b.clientWidth + 1
-            )
-          )
-        );
+        const issues = await sections
+          .locator('button')
+          .evaluateAll((buttons) =>
+            buttons
+              .filter((b) => b.offsetHeight < 44 || b.scrollWidth > b.clientWidth + 1)
+              .map((b) => [b.textContent, b.offsetHeight, b.scrollWidth, b.clientWidth])
+          );
+        assert.deepEqual(issues, [], `Unit tabs at ${width}px: ${JSON.stringify(issues)}`);
         assert.ok(
           await page.locator('#unit .scroll').evaluate((n) => n.scrollWidth <= n.clientWidth + 1)
         );
