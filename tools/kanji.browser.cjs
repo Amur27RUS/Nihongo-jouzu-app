@@ -97,10 +97,21 @@ const assert = require('node:assert/strict');
       }
     }
     for (let i = 0; i < 15; i++) {
-      await page.waitForFunction((index) => {
-        const { L } = window.__tango;
-        return L.i === index && !L.answered;
-      }, i);
+      try {
+        await page.waitForFunction((index) => {
+          const { L } = window.__tango;
+          return L.i === index && !L.answered;
+        }, i);
+      } catch (error) {
+        const state = await page.evaluate(() => {
+          const { i, answered, action, queue } = window.__tango.L;
+          const { hidden, disabled } = document.querySelector('#act');
+          return { i, answered, action, type: queue[i]?.type, hidden, disabled };
+        });
+        throw new Error(`Expected question ${i}, got ${JSON.stringify({ state, errors })}`, {
+          cause: error,
+        });
+      }
       const q = await page.evaluate(() => {
         const { L } = window.__tango;
         return L.queue[L.i];
@@ -114,8 +125,9 @@ const assert = require('node:assert/strict');
         await page.tap('#act');
       }
       if (i < 14) {
-        await page.locator('#foot.ok').waitFor();
-        await page.tap('#act');
+        const next = page.locator('#foot.ok #act');
+        if (q.type === 'characterWrite') await next.click();
+        else await next.tap();
       }
     }
     await page.waitForSelector('#result');
