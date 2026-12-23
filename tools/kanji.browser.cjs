@@ -97,6 +97,10 @@ const assert = require('node:assert/strict');
       }
     }
     for (let i = 0; i < 15; i++) {
+      await page.waitForFunction((index) => {
+        const { L } = window.__tango;
+        return L.i === index && !L.answered;
+      }, i);
       const q = await page.evaluate(() => {
         const { L } = window.__tango;
         return L.queue[L.i];
@@ -110,7 +114,7 @@ const assert = require('node:assert/strict');
         await page.tap('#act');
       }
       if (i < 14) {
-        assert.ok(await page.isVisible('#foot.ok'));
+        await page.locator('#foot.ok').waitFor();
         await page.tap('#act');
       }
     }
