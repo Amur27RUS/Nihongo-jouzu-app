@@ -2,6 +2,23 @@
 // A word entry is [gloss, note]; a note left out falls back to the Russian note only when that note has no Russian text in it.
 window.TANGO_EN = (() => {
 const W = {
+ "じょせい|女性": ["woman"],
+ "おんなのこ|女の子": ["girl"],
+ "ちょうじょ|長女": ["eldest daughter"],
+ "じょしがくせい|女子学生": ["female student"],
+ "だんせい|男性": ["man"],
+ "おとこのこ|男の子": ["boy"],
+ "だんしがくせい|男子学生": ["male student"],
+ "けんぶつ|見物": ["sightseeing"],
+ "はなみ|花見": ["flower viewing"],
+ "いけん|意見": ["opinion"],
+ "けんがく|見学": ["study visit; educational tour"],
+ "いちぎょうめ|一行目": ["first line"],
+ "しょくじ|食事": ["meal"],
+ "ちょうしょく|朝食": ["breakfast"],
+ "いんしょく|飲食": ["eating and drinking"],
+ "いんしゅうんてん|飲酒運転": ["drunk driving"],
+
  // Lesson 1
  'だいがく|大学': ['college; university'], 'こうこう|高校': ['high school'], 'がくせい|学生': ['student'],
  'だいがくせい|大学生': ['college student'], 'りゅうがくせい|留学生': ['international student'], 'せんせい|先生': ['teacher; professor'],
@@ -47,6 +64,19 @@ const W = {
  'たくさん|': ['many; a lot'], '〜じかん|〜時間': ['… hours (duration)', 'いちじかん — one hour, no particle'],
  'ぐらい|': ['about; approximately', 'さんじかんぐらい — about three hours'], 'まえ|前': ['in front of', 'ホテルの まえ — in front of the hotel'],
  // Lesson 5
+ "やま|山": ["mountain", "山 is やま on its own and さん in 富士山."],
+ "かわ|川": ["river", "川 is かわ on its own and がわ in 小川."],
+ "ふじさん|富士山": ["Mount Fuji", "山 is read さん here."],
+ "がんじつ|元日": ["New Year’s Day", "元 is read がん here."],
+ "じもと|地元": ["hometown; local area", "元 is read もと here."],
+ "でんき|電気": ["electricity", "気 is read き here."],
+ "きもち|気持ち": ["feeling; mood", "気 is read き here."],
+ "にんき|人気": ["popularity", "気 is read き here."],
+ "てんごく|天国": ["heaven", "天 is read てん here."],
+ "しりつだいがく|私立大学": ["private university", "私 is read し here."],
+ "たんぼ|田んぼ": ["rice field", "田 is read た here."],
+ "やまだ|山田": ["Yamada (surname)"],
+
  'たべもの|食べ物': ['food'], 'のみもの|飲み物': ['drink'], 'くだもの|果物': ['fruit'], 'やすみ|休み': ['holiday; day off'],
  'りょこう|旅行': ['travel; trip'], 'うみ|海': ['sea'], 'サーフィン|': ['surfing'], 'おみやげ|お土産': ['souvenir'], 'バス|': ['bus'],
  'てんき|天気': ['weather'], 'しゅくだい|宿題': ['homework'], 'テスト|': ['test; exam'], 'たんじょうび|誕生日': ['birthday'],
@@ -102,14 +132,14 @@ return {
     l3verbs: ['Verbs', 'どうし'], l3adv: ['Frequency adverbs', 'ひんどの ふくし'],
     week: ['Days of the week', 'ようび'], dates: ['Days of the month', 'ひづけ'], months: ['Months', 'つき'], time: ['Time words', 'ときの ことば'],
     l4words: ['Words from the grammar', 'ぶんぽうの ことば'],
-    nouns: ['Nouns', 'めいし'], iadj: ['い-adjectives', 'い けいようし'], naadj: ['な-adjectives', 'な けいようし'], verbs: ['Verbs', 'どうし'], adv: ['Adverbs and counters', 'ふくし・じょすうし'], l5more: ['From the slides: movies, cafés, family', 'スライドの ことば']
+    nouns: ['Nouns', 'めいし'], iadj: ['い-adjectives', 'い けいようし'], naadj: ['な-adjectives', 'な けいようし'], verbs: ['Verbs', 'どうし'], adv: ['Adverbs and counters', 'ふくし・じょすうし'], l5kanjiPeople: ['Kanji: people and actions', 'かんじ：人と動作'], l5kanjiWords: ['Kanji: travel', 'かんじ：りょこう'], l5more: ['From the slides: movies, cafés, family', 'スライドの ことば']
   },
   drills: {
     l3conj: ['Verb forms: 〜ます and 〜ません', 'どうし：〜ます・〜ません'], l3part: ['Particles を で に へ', 'じょし を で に へ'],
     l3time: ['Time: is に needed?', 'じかんと に'], l3order: ['Word order', 'ごじゅん'],
     l4aru: ['あります or います', 'あります・います'], l4past: ['Past: 〜ました and 〜ませんでした', 'かこけい'],
     l4part: ['も, と, で and duration', 'も・と・で'], l4order: ['Build the sentence', 'ぶんを つくる'],
-    l5pres: ['Adjectives: negative', 'けいようし：ひてい'], l5past: ['Adjectives: past tense', 'けいようし：かこ'], l5sent: ['Translate the sentence', 'ほんやく'],
+    l5kanjiPeopleRead: ['Kanji readings: people and actions', 'かんじの よみかた：人と動作'], l5kanjiRead: ['Kanji: reading words', 'かんじの よみかた'], l5pres: ['Adjectives: negative', 'けいようし：ひてい'], l5past: ['Adjectives: past tense', 'けいようし：かこ'], l5sent: ['Translate the sentence', 'ほんやく'],
     l5adjn: ['Adjective + noun', 'けいようし＋めいし'], l5suki: ['すき and きらい', 'すき・きらい'],
     l5let: ['Let’s: 〜ましょう and 〜ませんか', 'さそう：〜ましょう・〜ませんか'], l5order2: ['Build the sentence: new topics', 'ぶんを つくる 2']
   }

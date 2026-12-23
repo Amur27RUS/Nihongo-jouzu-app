@@ -48,7 +48,7 @@ INSERT INTO heartbeat VALUES(1,1,1,'2026-11-22 16:30:00',1,'NEVER-EXPORT-RESPONS
                         'PUBLIC_ORIGIN':'http://localhost','TRUSTED_HOSTS':['localhost'],'MONITOR_ADMINS':set()})
         client=app.test_client(); url='/api/monitor/uptime'; headers={'X-Nihongo-Request':'1'}
         self.assertEqual(client.get(url).status_code,401)
-        registered=client.post('/api/register',json={'login':'owner','code':'testcode'},headers=headers)
+        registered=client.post('/api/register',json={'login':'owner','code':'4422'},headers=headers)
         self.assertEqual(client.get(url).status_code,403)
         app.config['MONITOR_ADMINS']={registered.json['user']['id']}
         self.assertEqual(client.get(url).status_code,503)

@@ -13,3 +13,5 @@ ios/**/DerivedData/
 ios/build/
 *.ipa
 *.xcarchive/
+
+node_modules/

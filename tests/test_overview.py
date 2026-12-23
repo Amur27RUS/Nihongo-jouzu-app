@@ -46,7 +46,7 @@ class OverviewTests(unittest.TestCase):
                             'MONITOR_ADMINS':set()})
             client=app.test_client();url='/api/monitor/overview';headers={'X-Nihongo-Request':'1'}
             self.assertEqual(client.get(url).status_code,401)
-            user=client.post('/api/register',json={'login':'owner','code':'abcd'},headers=headers).json['user']
+            user=client.post('/api/register',json={'login':'owner','code':'4321'},headers=headers).json['user']
             self.assertEqual(client.get(url).status_code,403)
             app.config['MONITOR_ADMINS']={user['id']}
             (root/'hostinger').mkdir()

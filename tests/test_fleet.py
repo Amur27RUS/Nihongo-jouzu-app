@@ -17,7 +17,7 @@ class FleetTests(unittest.TestCase):
             client = app.test_client()
             headers = {'X-Nihongo-Request': '1'}
             self.assertEqual(client.get('/api/monitor?server=hostinger').status_code, 401)
-            registered = client.post('/api/register', json={'login': 'owner', 'code': 'abcd'}, headers=headers)
+            registered = client.post('/api/register', json={'login': 'owner', 'code': '4321'}, headers=headers)
             self.assertEqual(client.get('/api/monitor?server=hostinger').status_code, 403)
             app.config['MONITOR_ADMINS'] = {registered.json['user']['id']}
             self.assertEqual(client.get('/api/monitor?server=../../users.db').status_code, 404)
@@ -31,5 +31,5 @@ class FleetTests(unittest.TestCase):
             self.assertEqual(client.get('/api/monitor').status_code, 503)
             self.assertEqual(client.post('/api/logout', json={}, headers={**headers, 'Origin': 'https://evil.example'}).status_code, 403)
             self.assertEqual(client.post('/api/logout', json={}, headers={**headers, 'Origin': 'https://amuru.tech'}).status_code, 200)
-            self.assertEqual(client.post('/api/login', json={'login':'owner', 'code':'abcd'}, headers={**headers, 'Origin':'https://amuru.tech'}).status_code, 200)
-            self.assertEqual(client.post('/api/register', json={'login':'other', 'code':'abcd'}, headers={**headers, 'Origin':'https://amuru.tech'}).status_code, 403)
+            self.assertEqual(client.post('/api/login', json={'login':'owner', 'code':'4321'}, headers={**headers, 'Origin':'https://amuru.tech'}).status_code, 200)
+            self.assertEqual(client.post('/api/register', json={'login':'other', 'code':'4321'}, headers={**headers, 'Origin':'https://amuru.tech'}).status_code, 403)

@@ -220,7 +220,7 @@ def create_app(config=None):
     @app.post('/api/register')
     def register():
         creds = credentials()
-        if not creds:
+        if not creds or not re.fullmatch(r'[0-9]{4}', creds[1]):
             return error('authInvalidInput', 400)
         login, code = creds
         if limited(login):

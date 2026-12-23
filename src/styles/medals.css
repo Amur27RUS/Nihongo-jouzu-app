@@ -1,0 +1,392 @@
+/* Equal side tracks center the name independently of the medal count. */
+.profile-name {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  margin-top: 4px;
+  text-align: center;
+}
+#profileLogin {
+  grid-column: 2;
+  min-width: 0;
+}
+#profileAwards {
+  display: flex;
+  grid-area: 1/3;
+  justify-content: center;
+  width: max-content;
+  margin-left: 6px;
+}
+.profile-name.wrap-awards #profileAwards {
+  grid-area: 2/1/3/-1;
+  justify-self: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin: 4px 0 0;
+}
+#profileAwards:empty {
+  display: none;
+}
+.award-badge {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  perspective: 160px;
+}
+#profileAwards .award-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow:
+    inset 0 0 0 1px #cf842c99,
+    inset 0 0 0 2px #ffe2a1,
+    inset 0 0 0 3px #b65b2240,
+    0 1px 0 #bc762c,
+    0 2px 4px #7f441629;
+}
+#awardTip {
+  position: absolute;
+  bottom: calc(100% - var(--row) + 6px);
+  left: clamp(min(50%, 100px), var(--anchor), max(50%, 100% - 100px));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(100%, 200px);
+  border-radius: 12px;
+  padding: 8px 12px;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--ink);
+  box-shadow: 0 4px 12px #14172a24;
+}
+.award-icon.unlocked {
+  border: 0;
+  color: #814418;
+  text-shadow: 0 1px 0 #fff6cf;
+  background: linear-gradient(135deg, #fff1bc 10%, #ffcf68 40%, #ffea9e 55%, #e99532 95%);
+  box-shadow:
+    inset 0 0 0 1px #cf842c88,
+    inset 0 0 0 3px #ffe2a1,
+    inset 0 0 0 4px #b65b224d,
+    0 2px 0 #bc762c,
+    0 4px 7px #7f441629;
+}
+.awards {
+  scroll-margin-top: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #profileAwards .minted {
+    animation: coin-turn 0.62s cubic-bezier(0.22, 0.85, 0.25, 1) backwards;
+  }
+  #profileAwards .award-icon,
+  .pick-option {
+    transition:
+      transform 0.19s var(--ease-out),
+      background-color 0.19s;
+  }
+  .award-badge:active .award-icon,
+  .pick-option:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) {
+    #profileAwards .award-badge:hover .award-icon {
+      transform: translateY(-3px) rotateY(18deg);
+    }
+  }
+}
+@keyframes coin-turn {
+  from {
+    opacity: 0.55;
+    transform: translateY(3px) rotateY(-100deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) rotateY(12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pick-lessons .pick-option {
+  grid-template-columns: minmax(0, 1fr) 22px;
+  gap: 3px 12px;
+}
+.pick-lessons .pick-option small {
+  grid-column: 1;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.pick-lessons .pick-option::after {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.match-hint {
+  display: block;
+  margin: 6px auto 0;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: var(--quiet);
+  font-weight: 500;
+}
+@media (max-height: 710px) {
+  .match > div {
+    gap: 6px;
+  }
+  .pair {
+    min-height: 48px;
+    padding-block: 6px;
+  }
+}
+
+.r-body .r-prog:has(+ .earned-now) {
+  margin-bottom: 0;
+}
+.r-body .earned-now:last-child {
+  margin-bottom: auto;
+}
+.detail .btn-quit {
+  min-height: 44px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.detail.sheet-bg p {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--quiet);
+}
+
+/* Medal viewer. The cylinder uses a 1em diameter and a .10em deep rim. */
+#medalDialog {
+  --medal-size: min(48vw, 188px, 35dvh);
+  width: min(360px, calc(100% - 32px));
+  padding: 36px 22px 30px;
+  text-align: center;
+  border-radius: 32px;
+  border: 1px solid #fff6;
+  background:
+    radial-gradient(ellipse at 50% 30%, #ffbc472e, transparent 58%),
+    linear-gradient(145deg, #fff3, transparent 46%, #9587f529),
+    color-mix(in srgb, var(--card) 82%, transparent);
+  box-shadow:
+    inset 0 1px 0 #fff6,
+    0 25px 70px #17133140;
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(135%);
+}
+#medalDialog::backdrop {
+  background: #15132f66;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+#medalDialog::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  mask: var(--wave-print) center top / 58px 29px repeat;
+  background: linear-gradient(to bottom, var(--accent), transparent 68%);
+  opacity: 0.11;
+}
+#medalClose {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--card) 65%, transparent) 70%,
+    transparent 73%
+  );
+}
+#medalClose svg {
+  width: 18px;
+  height: 18px;
+}
+#medalTitle {
+  font-size: clamp(22px, 6.1vw, 26px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.4px;
+  margin: 0;
+  text-wrap: balance;
+}
+#medalDescription {
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 10px auto 0;
+  color: color-mix(in srgb, var(--ink) 76%, var(--muted));
+  text-wrap: balance;
+}
+#medalSpin {
+  font-size: var(--medal-size);
+  position: relative;
+  display: block;
+  margin: 0 auto 34px;
+  padding: 0;
+  width: 1em;
+  height: 1em;
+  perspective: 4em;
+  touch-action: none;
+  cursor: grab;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#medalSpin:active {
+  cursor: grabbing;
+}
+#medalSpin::after {
+  content: '';
+  position: absolute;
+  bottom: -0.12em;
+  left: 8%;
+  width: 84%;
+  height: 0.13em;
+  background: radial-gradient(ellipse, #99491450, transparent 68%);
+  pointer-events: none;
+}
+.medal {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.medal-face,
+.medal-edge {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.medal-edge {
+  width: 0.049em;
+  height: 0.1em;
+  left: calc(50% - 0.0245em);
+  top: 45%;
+  background: linear-gradient(90deg, #ad5513, #f7b348 30%, #ffe4a0 60%, #c16f17 83%, #8d4611);
+}
+.medal-face {
+  display: grid;
+  place-items: center;
+  inset: 0;
+  border-radius: 50%;
+  transform: translateZ(0.05em);
+  background: conic-gradient(
+    from 25deg,
+    #fbd56a,
+    #fff4c0 11%,
+    #d87c20 22%,
+    #fff5b4 35%,
+    #e59927 47%,
+    #bd621a 53%,
+    #ffd772 70%,
+    #fffcd6 81%,
+    #ffcb65
+  );
+  box-shadow:
+    inset 0 0 0 1px #cf872d,
+    inset 0 0.012em 0.012em #fffbd9,
+    inset 0 -0.018em 0.015em #ab541e;
+}
+.medal-face::before,
+.medal-face::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+.medal-face::before {
+  inset: 5%;
+  background:
+    linear-gradient(
+      115deg,
+      transparent calc(var(--sheen) - 25%),
+      #fffbe295 var(--sheen),
+      transparent calc(var(--sheen) + 22%)
+    ),
+    radial-gradient(ellipse at 35% 12%, #fff299, #ffce59 54%, #ed9135);
+  box-shadow:
+    0 0.008em 0 #fff7ad,
+    0 -0.008em 0 #b77617,
+    inset 0 0.018em 0.032em #b35f1d88,
+    inset 0 -0.01em 0.02em #fff596;
+}
+.medal-face::after {
+  inset: 9%;
+  border: 0.011em dotted #a3581d99;
+  box-shadow: 0 1px 0 #ffed9d;
+}
+#medalSign,
+.medal-reverse svg {
+  position: relative;
+  color: #9c4a0e;
+  filter: drop-shadow(0 2px 0 #fff0a0) drop-shadow(0 -1px 0 #8e3b0d);
+}
+#medalSign {
+  font:
+    800 0.48em/1 'Hiragino Mincho ProN',
+    'Yu Mincho',
+    'Noto Serif JP',
+    serif;
+  background: linear-gradient(150deg, #783414, #d9831b 48%, #a14b0c 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.medal-reverse {
+  transform: rotateY(180deg) translateZ(0.05em);
+}
+.medal-reverse svg {
+  width: 70%;
+  color: #bd6314;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #medalDialog[open] {
+    animation: riseCard 0.24s var(--ease-out);
+  }
+  #medalDialog[open]::backdrop {
+    animation: medal-dim 0.2s ease-out;
+  }
+}
+@keyframes medal-dim {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  #medalDialog {
+    background: var(--card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  #medalDialog::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  #medalSign {
+    color: CanvasText;
+  }
+}

@@ -1,0 +1,117 @@
+/* ---------- Result ---------- */
+#result.revealing,
+.result-wave {
+  position: absolute;
+  inset: 0;
+}
+#result.revealing {
+  z-index: 3;
+  background: var(--bg);
+}
+.result-wave {
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, #6ddbbb, #a4edf2 40%, #a9a7ff 72%, #d7bcff);
+}
+.r-body h2:focus {
+  outline: none;
+}
+.r-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding-block: 32px 16px;
+}
+.r-body h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.r-body p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 40ch;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.stat {
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 10px 4px;
+  display: grid;
+  text-align: center;
+}
+.stat span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.stat b {
+  font-size: 23px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.r-prog {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.r-prog .nm {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+}
+.r-prog .nm b {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.r-prog small {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+}
+.r-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block: 12px 14px;
+}
+
+.btn-quit {
+  border: none;
+  background: none;
+  color: var(--bad);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

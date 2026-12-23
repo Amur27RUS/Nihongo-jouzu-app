@@ -1,0 +1,246 @@
+/* The card shares the medal's drag physics. The button stays flat for hit testing. */
+#kanjiIntro {
+  --card-inset: 16px;
+  background: var(--paper);
+  padding: 12px var(--card-inset) var(--card-inset);
+  border-radius: calc(var(--radius) + var(--card-inset));
+}
+#kanjiIntro .compact-dialog-heading {
+  margin-bottom: 10px;
+}
+#kanjiIntro h2 {
+  font-size: clamp(17px, 5vw, 20px);
+  font-variant-numeric: tabular-nums;
+}
+#flashcard {
+  width: 100%;
+  height: clamp(172px, 31dvh, 248px);
+  display: block;
+  position: relative;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0;
+  margin: 0 0 16px;
+  background: transparent;
+  perspective: 900px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  -webkit-touch-callout: none;
+}
+#flashcard:active {
+  cursor: grabbing;
+}
+#flashcardBody {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.flash-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow:
+    inset 0 1px 1px #ffffff42,
+    0 3px 0 #453b8b,
+    0 10px 24px -12px #24245377;
+  background:
+    radial-gradient(ellipse at 85% 4%, #9975e687, transparent 58%),
+    linear-gradient(130deg, #252951, #484fa8);
+  color: #fff;
+  transform: translateZ(0);
+}
+.flash-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(150deg, transparent 22%, #fff5);
+  mask: var(--wave-print) center bottom / 58px 29px repeat;
+}
+.flash-top,
+.flash-bottom {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.flash-top {
+  justify-content: space-between;
+  color: #ffe1ab;
+}
+.flash-bottom {
+  justify-content: center;
+  gap: 7px;
+  color: #f1eeff;
+}
+.flash-bottom::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 10a8 8 0 0 1 14-3l2 3m0-5v5h-5M20 14a8 8 0 0 1-14 3l-2-3m0 5v-5h5'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+#flashMeter .kanji-progress {
+  width: 76px;
+  gap: 3px;
+}
+#flashMeter i {
+  height: 4px;
+  background: #ffffff42;
+}
+#flashMeter i.done {
+  background: #ffe0a6;
+}
+#introSign,
+#introMeaning {
+  place-self: center;
+  line-height: 1.12;
+}
+#introSign {
+  font-weight: 700;
+  font-size: clamp(74px, 14dvh, 114px);
+  text-shadow: 0 4px 10px #14172c40;
+}
+.flash-back {
+  transform: rotateY(180deg) translateZ(0);
+  background:
+    radial-gradient(ellipse at 0% 50%, #6958b7, transparent 80%),
+    linear-gradient(155deg, #2c2d60, #5447a0);
+}
+#introMeaning {
+  font-size: clamp(21px, 6.6vw, 27px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#kanjiIntro dl {
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  padding-inline: 16px;
+}
+#introExample > .jp {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+#introExample .reading-arrow {
+  color: var(--quiet);
+  font-family: var(--font-ui);
+  font-weight: 500;
+}
+#introExample .say {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 50%;
+  height: var(--tap-size);
+  width: var(--tap-size);
+}
+#introExample .say svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 359px) {
+  #introExample > .jp {
+    flex-direction: column;
+    gap: 2px;
+  }
+  #introExample .reading-arrow {
+    display: none;
+  }
+  #introExample .jp span:last-child {
+    font-size: 14px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+}
+#kanjiIntro .reading-row {
+  padding-block: 10px;
+}
+#kanjiIntro dt {
+  color: var(--quiet);
+  font-weight: 600;
+}
+#kanjiIntro dd {
+  font-weight: 700;
+}
+#kanjiIntro #introStart {
+  min-height: 52px;
+}
+@media (max-height: 660px) {
+  #kanjiIntro .reading-row {
+    padding-block: 6px;
+  }
+  #kanjiIntro dd {
+    font-size: 15px;
+  }
+  #kanjiIntro .compact-dialog-heading {
+    margin-bottom: 6px;
+  }
+}
+
+/* Writing board. Accepted strokes and live ink use the same nib. */
+.q:has(.kanji-pad) {
+  --question-gap: clamp(7px, 1.45dvh, 14px);
+}
+.q:has(.kanji-pad) .sub {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.kanji-pad {
+  width: min(100%, 372px, 50dvh);
+  background: var(--paper);
+  border-radius: 26px;
+  box-shadow: 0 6px 24px -12px #34397225;
+}
+.kanji-pad :is(.ink, .reference, .hint, .stroke-demo) {
+  stroke-width: var(--pen);
+}
+.kanji-pad .ink {
+  stroke: var(--ink);
+}
+.kanji-pad .reference {
+  stroke: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+.kanji-pad .hint {
+  stroke: color-mix(in srgb, var(--accent) 82%, var(--card));
+}
+.kanji-pad .stroke-origin {
+  fill: var(--accent);
+  stroke: var(--card);
+  stroke-width: 0.8;
+}
+.kanji-pad .stroke-demo {
+  stroke: color-mix(in srgb, var(--accent) 50%, var(--ink));
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+#kanjiFeedback {
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--quiet);
+  margin-top: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#kanjiFeedback[data-state='error'] {
+  color: color-mix(in srgb, var(--bad) 65%, var(--ink));
+}
+#kanjiFeedback[data-state='help'] {
+  color: color-mix(in srgb, var(--accent) 75%, var(--ink));
+}

@@ -1,0 +1,151 @@
+const { chromium } = require('playwright-core');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+async function guest(browser, width, height, colorScheme, reducedMotion) {
+  const phone = width < 900;
+  const page = await browser.newPage({
+    viewport: { width, height },
+    isMobile: phone,
+    hasTouch: phone,
+    colorScheme,
+    reducedMotion,
+  });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/*', (r) => {
+    if (r.request().isNavigationRequest())
+      return r.fulfill({ path: path.resolve(__dirname, '../index.html') });
+    if (r.request().url().includes('/api/')) return r.fulfill({ json: { user: null } });
+    return r.abort();
+  });
+  if (width === 390) {
+    await page.addInitScript(() => {
+      const decode = HTMLImageElement.prototype.decode;
+      const gate = new Promise((resolve) => {
+        window.releaseSmile = resolve;
+      });
+      HTMLImageElement.prototype.decode = async function () {
+        await decode.call(this);
+        if (this.matches('.parcel-kitten img:last-child')) await gate;
+      };
+    });
+  }
+  await page.goto('http://127.0.0.1:8765/');
+  const tab = page.locator('[data-tab=profile]');
+  await tab.click();
+  const panel = page.locator('#accountPanel');
+  await panel.waitFor();
+  const stage = page.locator('#parcelStage');
+  const box = page.locator('#parcel');
+  const pose = () => box.evaluate((el) => el.style.transform);
+  if (width === 390) {
+    await stage.click();
+    await page.waitForSelector('.parcel-kitten.happy');
+    const faces = page.locator('.parcel-kitten img');
+    const alpha = () =>
+      faces.evaluateAll((imgs) => imgs.map((img) => Number(getComputedStyle(img).opacity)));
+    assert.deepEqual(await alpha(), [1, 0], 'keep the first face until the smile is decoded');
+    await page.waitForSelector('.parcel-kitten:not(.happy)');
+    await page.evaluate(() => window.releaseSmile());
+    await page.waitForSelector('.parcel-kitten.faces-ready');
+    await stage.press('ArrowRight');
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector('.parcel-kitten img:last-child')).opacity === '1'
+    );
+    assert.deepEqual(await alpha(), [0, 1]);
+    await stage.press('ArrowLeft');
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector('.parcel-kitten img:first-child')).opacity === '1'
+    );
+  }
+  const before = await pose();
+  assert.ok(await page.locator('#profileContent').isHidden());
+  assert.equal(await panel.evaluate((el) => el.scrollHeight - el.clientHeight), 0);
+  assert.equal(await panel.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
+  assert.equal(await page.locator('.parcel-face').count(), 4);
+  const bounds = await stage.boundingBox();
+  const { x, y } = { x: bounds.x + bounds.width * 0.2, y: bounds.y + bounds.height * 0.45 };
+  if (phone) {
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    await touch('touchStart', [{ x, y }]);
+    await touch('touchMove', [{ x: x + bounds.width * 0.58, y: y + 14 }]);
+    await page.waitForFunction(
+      (initial) => document.querySelector('#parcel').style.transform !== initial,
+      before
+    );
+    await touch('touchEnd', []);
+  } else {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + bounds.width * 0.58, y + 14, { steps: 10 });
+    assert.notEqual(await pose(), before);
+    await page.mouse.up();
+  }
+  if (reducedMotion === 'reduce') {
+    assert.equal(await panel.evaluate((e) => e.getAnimations({ subtree: true }).length), 0);
+    const old = await pose();
+    await stage.press('ArrowLeft');
+    assert.notEqual(await pose(), old);
+  } else {
+    await stage.click();
+    await page.waitForFunction(() => document.querySelector('.parcel-kitten.happy'));
+  }
+  for (const [id, register] of [
+    ['registerOpen', true],
+    ['authOpen', false],
+  ]) {
+    await page.click('#' + id);
+    assert.ok(await page.isVisible('#authDialog'));
+    assert.equal(await page.isVisible('#authLoginHint'), register);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'authLogin');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.evaluate(() => document.activeElement.id), id);
+  }
+  await page.click('#profileSettings');
+  assert.ok(await panel.isHidden());
+  for (const key of [
+    'themeList',
+    'kanjiBtn',
+    'soundBtn',
+    'langList',
+    'profileLesson',
+    'exportBtn',
+    'importBtn',
+    'resetBtn',
+  ])
+    assert.ok(await page.isVisible('#' + key), key);
+  await page.click('[data-lang=ja]');
+  await page.click('#soundBtn');
+  assert.equal(await page.getAttribute('#soundBtn', 'aria-pressed'), 'false');
+  await page.click('#closeProfileSettings');
+  assert.equal(await page.textContent('#authOpen'), 'ログイン');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'profileSettings');
+  await page.click('#profileSettings');
+  await page.keyboard.press('Escape');
+  assert.ok(await panel.isVisible());
+  await page.click('[data-tab=home]');
+  assert.ok(await panel.isHidden());
+  assert.deepEqual(errors, []);
+  console.log('Guest profile passed', width, height, colorScheme, reducedMotion);
+  await page.close();
+}
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
+  try {
+    for (const args of [
+      [320, 568, 'light', 'reduce'],
+      [390, 844, 'dark', 'no-preference'],
+      [667, 320, 'dark', 'reduce'],
+      [1440, 900, 'light', 'no-preference'],
+    ])
+      await guest(browser, ...args);
+  } finally {
+    await browser.close();
+  }
+})().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});
