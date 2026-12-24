@@ -17,7 +17,8 @@ test('Browser modules have no circular dependencies and core never imports a scr
     for (const dependency of inputs[file].imports) {
       if (file.startsWith('src/core/'))
         assert.ok(dependency.path.startsWith('src/core/'), file + ' -> ' + dependency.path);
-      visit(dependency.path, [...stack, file]);
+      // Third-party packages can lazy-load their own modules in a cycle.
+      if (!dependency.path.startsWith('node_modules/')) visit(dependency.path, [...stack, file]);
     }
   }
   visit('src/app.js', []);

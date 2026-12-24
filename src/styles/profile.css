@@ -94,16 +94,6 @@
   width: 100%;
   margin: 4px 0 16px;
 }
-.set {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.set small {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-}
 .auth-fields {
   border: 0;
   padding: 0;
@@ -278,105 +268,10 @@
 .auth-dialog .auth-status:not(:empty) {
   margin-top: 14px;
 }
-.set .sync {
-  justify-content: flex-start;
-  text-align: left;
-}
-.settings-toggles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.settings-toggles .set-row {
-  gap: 8px;
-  padding: 10px 12px;
-  font-size: 14px;
-  line-height: 1.25;
-  min-height: 56px;
-}
-.setting-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  flex: 0 0 30px;
-}
-.setting-value {
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 1;
-}
-.setting-icon {
-  width: 26px;
-  height: 26px;
-  flex: 0 0 26px;
-  color: var(--ink);
-}
-.setting-icon svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.setting-slash {
-  display: none;
-}
-.settings-toggles [aria-pressed='false'] .setting-icon {
-  color: var(--muted);
-}
-.settings-toggles [aria-pressed='false'] .setting-slash {
-  display: block;
-}
 #sync {
   font-size: 12px;
   font-weight: 500;
   margin-top: 6px;
-}
-.set-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-}
-.set-row b {
-  color: var(--accent);
-  font-weight: 700;
-}
-.set-row b.off {
-  color: var(--muted);
-}
-.btn.danger {
-  background: var(--bad-bg);
-  color: var(--bad);
-  width: 100%;
-}
-/* author credit: a shimmering link at the very bottom of the profile */
-.made {
-  align-self: center;
-  margin-top: 8px;
-  padding: 10px 14px;
-  font-size: 15px;
-  font-weight: 800;
-  text-decoration: none;
-  border-radius: 12px;
-  background: linear-gradient(90deg, var(--accent), var(--fire), var(--gold), #e05aa0, var(--accent)) 0
-    0 / 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: var(--accent);
-  animation: shimmer 4s linear infinite;
-}
-.made:hover,
-.made:focus-visible {
-  animation-duration: 1.6s;
-}
-@keyframes shimmer {
-  to {
-    background-position: 300% 0;
-  }
 }
 .mist {
   display: flex;

@@ -2,26 +2,10 @@
 #app {
   --field-tint: color-mix(in srgb, var(--surface) 44%, transparent);
 }
-#profile .settings-toggles .set-row {
-  --lift: 0px;
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: none;
-  border: 0;
-}
-#profile .settings-toggles .set-row[aria-pressed='true'] .setting-state {
-  color: color-mix(in srgb, var(--accent) 80%, var(--ink));
-}
-#profile .settings-toggles .set-row[data-lg-entered]:not([data-lg-fallback]) {
-  background: var(--field-tint);
-}
-.glass-field,
-.glass-segments {
+.glass-field {
   position: relative;
   border-radius: 999px;
   background: var(--surface);
-}
-.glass-field {
   display: flex;
   align-items: center;
 }
@@ -42,11 +26,11 @@
   color: var(--ink);
   font-size: 16px;
 }
-.glass-field :is(#dq, #profileLesson, #dLesson) {
+.glass-field :is(#dq, #dLesson) {
   min-height: 44px;
   border-radius: inherit;
 }
-.glass-field :is(#profileLesson, #dLesson) {
+.glass-field #dLesson {
   --lift: 0px;
   background: transparent;
   box-shadow: none;
@@ -54,29 +38,24 @@
   color: var(--ink);
   padding-inline: 16px;
 }
-.lesson-source .glass-field {
-  background: var(--card);
-}
-#app:not(.solid-controls) :is(.glass-segments, .glass-field)[data-lg-entered]:not([data-lg-fallback]) {
+#app:not(.solid-controls) .glass-field[data-lg-entered]:not([data-lg-fallback]) {
   background: transparent;
   box-shadow: none;
   border-color: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-#app:not(.solid-controls)
-  .glass-segments[data-lg-entered]:not([data-lg-fallback])
-  button[aria-pressed='true'] {
-  background: none;
-  box-shadow: none;
-  border-color: transparent;
-  color: var(--ink);
-}
 .solid-controls [data-lg-canvas] {
   visibility: hidden;
 }
 @media (forced-colors: active) {
-  #app button:is([aria-pressed='true'], [aria-current='page']) {
+  #app
+    button:is(
+      [aria-pressed='true'],
+      [aria-current='page'],
+      [aria-selected='true'],
+      [aria-checked='true']
+    ) {
     outline: 2px solid Highlight;
     outline-offset: -3px;
   }

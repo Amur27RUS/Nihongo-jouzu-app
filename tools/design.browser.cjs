@@ -116,6 +116,7 @@ async function check(browser, width, height, colorScheme) {
       assert.ok(rect && rect.width > 0 && rect.height > 0, 'empty glass surface');
     }
     await page.click('[data-lang=' + language + ']');
+    await page.keyboard.press('Escape');
     await page.click('[data-tab=kanjiCatalog]');
     await page.waitForSelector('#kanjiGroups .kanji-tile');
     assert.equal(await tile('本').getAttribute('data-state'), 'mastered');

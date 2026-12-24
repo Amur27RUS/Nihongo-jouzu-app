@@ -1,0 +1,242 @@
+#glassRoot,
+#unitControls {
+  display: contents;
+}
+#app {
+  --lg-segment-height: var(--tap-size);
+  --lg-segment-padding: 2px;
+  --lg-segmented-padding: 4px;
+  --lg-segment-selected-color: var(--ink);
+  --lg-focus-ring: 2px solid var(--accent);
+  --lg-switch-width: 54px;
+  --lg-switch-thumb-width: 30px;
+  --lg-switch-height: 30px;
+  --lg-switch-off: color-mix(in srgb, var(--muted) 55%, var(--card));
+  --lg-select-height: 44px;
+  --lg-select-width: auto;
+  --lg-select-row: 46px;
+  --lg-menu-font: 650 15px/1.35 var(--font-ui);
+  --panel-tint: color-mix(in srgb, var(--card) 72%, transparent);
+}
+#app [data-lg-segmented] {
+  display: flex;
+  width: 100%;
+  flex: none;
+  min-height: 52px;
+  align-items: stretch;
+  border-radius: 999px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 700;
+}
+#app [data-lg-segmented] [data-lg-segment] {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  color: inherit;
+}
+#app [data-lg-segmented]:not([data-lg-entered]),
+#app [data-lg-segmented][data-lg-fallback],
+#app.solid-controls [data-lg-segmented] {
+  background: color-mix(in srgb, var(--muted) 14%, var(--card));
+}
+#app
+  :is([data-lg-segmented]:not([data-lg-entered]), [data-lg-segmented][data-lg-fallback])
+  [data-selected],
+#app.solid-controls [data-lg-segmented] [data-selected] {
+  background: var(--card);
+  box-shadow: 0 2px 6px #10132a16;
+}
+#unitTabs {
+  position: relative;
+}
+/* The renderer sets an inline offset when available. Without it, follow the accessible state. */
+#app [data-lg-switch][aria-checked='true'] [data-lg-switch-thumb] {
+  translate: calc(var(--lg-switch-width) - var(--lg-switch-thumb-width) - 4px) 0;
+}
+#profilePreferences {
+  --edge: max(12px, env(safe-area-inset-top, 0px));
+  --space: calc(100dvh - var(--edge) - max(12px, env(safe-area-inset-bottom, 0px)));
+  position: fixed;
+  inset: var(--edge) max(12px, calc((100vw - 536px) / 2)) auto auto;
+  width: min(386px, calc(100vw - 24px));
+  max-width: none;
+  max-height: var(--space);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: visible;
+  color: var(--ink);
+  font: inherit;
+}
+#profilePreferences::backdrop {
+  background: #10132952;
+}
+.preference-panel {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: 28px;
+  max-height: var(--space);
+  background: var(--bg);
+  box-shadow: 0 14px 54px #10112938;
+}
+.preference-panel[data-lg-entered]:not([data-lg-fallback]) {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  box-shadow: none;
+}
+.preference-panel .compact-dialog-heading {
+  margin: 10px 12px 6px 22px;
+  flex: none;
+}
+.preference-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 4px 14px 12px;
+  scrollbar-width: thin;
+  border-radius: 0 0 28px 28px;
+}
+.pref-controls {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pref-group {
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 86%, var(--card));
+  padding: 3px 14px;
+}
+.pref-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 0;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.28;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  border: none;
+}
+.pref-row + .pref-row {
+  border-top: 1px solid color-mix(in srgb, var(--muted) 16%, transparent);
+}
+.pref-row > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pref-icon {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  color: var(--quiet);
+  font: 700 18px/1 var(--font-jp);
+}
+#themeList .pref-icon {
+  width: 17px;
+  height: 17px;
+  color: inherit;
+}
+.pref-row [data-lg-switch]::after {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+.pref-row [data-lg-select-trigger] {
+  max-width: 52%;
+  font: 700 14px/1.2 var(--font-ui);
+  color: var(--ink);
+  padding-inline: 12px;
+}
+#profilePreferences [data-lg-menu-popup] {
+  --lg-menu-row: 46px;
+  color: var(--ink);
+}
+#authLogout {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--bad) 82%, var(--ink));
+  font-size: 15px;
+  font-weight: 750;
+}
+#nativeAppSettings {
+  width: 100%;
+  margin-top: 12px;
+}
+#backupStatus:not(:empty),
+#authStatus:not(:empty) {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  padding: 8px 8px 0;
+}
+.preference-footer {
+  color: var(--quiet);
+  text-align: center;
+}
+.preference-footer #sync {
+  color: inherit;
+  margin: 2px 0;
+}
+.preference-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: -8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: none;
+}
+#lessonControls {
+  margin-block: 4px 12px;
+}
+.review-note {
+  color: var(--quiet);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+@media (hover: hover) {
+  button.pref-row:hover,
+  .preference-footer a:hover {
+    color: var(--accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #profilePreferences[open] .preference-panel {
+    transform-origin: top right;
+    animation: settings-in var(--motion-enter) var(--motion-out);
+  }
+  @keyframes settings-in {
+    from {
+      opacity: 0;
+      transform: translateY(-5px) scale(0.96);
+    }
+  }
+}
+@media (max-width: 359px) {
+  .preference-scroll {
+    padding-inline: 10px;
+  }
+  .pref-group {
+    padding-inline: 10px;
+  }
+  .pref-row {
+    font-size: 14px;
+    gap: 8px;
+  }
+}

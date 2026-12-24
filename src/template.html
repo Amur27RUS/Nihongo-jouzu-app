@@ -72,14 +72,11 @@ img { max-width: 100%; }
 <section class="screen" id="profile" hidden>
   <div class="d-top gut" id="profileHeader">
     <h1 id="profileTitle"></h1>
-    <button class="icon-btn" id="profileSettings" type="button" data-t-aria="settings" data-t-title="settings" aria-controls="profilePreferences"></button>
-    <button id="closeProfileSettings" class="icon-btn" type="button" data-t-aria="authClose" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
-    </button>
+    <button class="icon-btn" id="profileSettings" type="button" data-t-aria="settings" data-t-title="settings" aria-controls="profilePreferences" aria-haspopup="dialog" aria-expanded="false"></button>
   </div>
   <div id="accountPanel" class="guest-invite gut" hidden>
-    <canvas id="guestDust" aria-hidden="true"></canvas>
-    <div class="guest-space">
+    <canvas id="guestDust" data-lg-ignore aria-hidden="true"></canvas>
+    <div class="guest-space" data-lg-ignore>
       <div class="parcel-scene">
         <span class="parcel-orbit" aria-hidden="true"></span>
         <span class="parcel-stars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -153,51 +150,28 @@ img { max-width: 100%; }
       </div>
       <div id="milestones" hidden></div>
     </div>
-    <div class="h-body gut" id="profilePreferences" hidden>
-      <div class="glass-segments" id="langList" role="group" data-t-aria="language">
-          <button type="button" data-lang="ru" lang="ru">Русский</button><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ja" lang="ja">日本語</button>
-      </div>
-      <div class="lesson-source">
-        <label for="profileLesson" data-t="curTitle"></label>
-        <div class="glass-field"><button class="btn d-lesson" id="profileLesson" type="button" aria-haspopup="dialog" aria-describedby="sourceNote"></button></div>
-        <small id="sourceNote" data-t="curNote"></small>
-      </div>
-      <div class="profile-settings-body">
-        <button class="btn" id="nativeAppSettings" type="button" data-t="settings" hidden></button>
-        <div class="set">
-          <b id="themeLabel" data-t="appearance"></b>
-          <div class="glass-segments" id="themeList" role="group" aria-labelledby="themeLabel">
-            <button type="button" data-choice="light" data-t="dayTheme"></button>
-            <button type="button" data-choice="dark" data-t="nightTheme"></button>
-          </div>
-        </div>
-        <div class="settings-toggles">
-        <button class="btn set-row" id="kanjiBtn" type="button"><span data-t="kanji"></span><span class="setting-state" aria-hidden="true"><span class="setting-icon" aria-hidden="true"><svg viewBox="0 0 26 26"><text x="13" y="20" text-anchor="middle" font-size="22" class="jp" fill="currentColor">漢</text><g class="setting-slash" fill="none" stroke-linecap="round"><path d="M3 3L23 23" stroke="var(--card)" stroke-width="5"/><path d="M3 3L23 23" stroke="currentColor" stroke-width="2"/></g></svg></span><span class="setting-value" id="kanjiValue"></span></span></button>
-        <button class="btn set-row" id="soundBtn" type="button"><span data-t="sound"></span><span class="setting-state" aria-hidden="true"><span class="setting-icon" aria-hidden="true"><svg viewBox="0 0 26 26"><path d="M3 10v6h5l6 5V5l-6 5z" fill="currentColor"/><path d="M18 9a6 6 0 0 1 0 8M21 6a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g class="setting-slash" fill="none" stroke-linecap="round"><path d="M3 3L23 23" stroke="var(--card)" stroke-width="5"/><path d="M3 3L23 23" stroke="currentColor" stroke-width="2"/></g></svg></span><span class="setting-value" id="soundValue"></span></span></button>
-        </div>
-        <div class="panel set">
-          <b data-t="backupTitle"></b>
-          <small data-t="backupNote"></small>
-          <button class="btn" id="exportBtn" type="button" data-t="backupExport"></button>
-          <button class="btn" id="importBtn" type="button" data-t="backupImport"></button>
-          <input id="backupFile" type="file" accept=".json,application/json" hidden>
-          <small id="backupStatus" role="status" aria-live="polite"></small>
-        </div>
-        <div class="panel set">
-          <b data-t="howTitle"></b>
-          <p class="legend" data-t="howText"></p>
-        </div>
-        <button class="btn danger" id="resetBtn" type="button" data-t="reset"></button>
-      </div>
-      <div class="set" id="accountActions" hidden>
-        <button class="btn" id="authLogout" type="button" data-t="authLogout" hidden></button>
-        <small id="authStatus" class="auth-status" role="status" aria-live="polite"></small>
-      </div>
-      <div class="sync" id="sync" role="status"><i aria-hidden="true"></i><span id="syncTxt"></span></div>
-      <a class="made" href="https://t.me/amuru" target="_blank" rel="noopener">made by @Amuru</a>
-    </div>
   </div>
 </section>
+<dialog id="profilePreferences" aria-labelledby="preferenceTitle">
+  <div class="preference-panel">
+    <h2 id="preferenceTitle" data-t="settings"></h2>
+    <div class="preference-scroll">
+      <div id="preferenceControls"></div>
+      <input id="backupFile" type="file" accept=".json,application/json" hidden>
+      <small id="backupStatus" role="status" aria-live="polite"></small>
+      <button class="btn" id="nativeAppSettings" type="button" data-t="settings" hidden></button>
+      <div id="accountActions" hidden>
+        <button id="authLogout" type="button" data-t="authLogout" hidden></button>
+        <small id="authStatus" class="auth-status" role="status" aria-live="polite"></small>
+      </div>
+      <footer class="preference-footer">
+        <div class="sync" id="sync" role="status"><i aria-hidden="true"></i><span id="syncTxt"></span></div>
+        <a href="https://t.me/amuru" target="_blank" rel="noopener">made by @Amuru</a>
+      </footer>
+    </div>
+  </div>
+</dialog>
+<div id="glassRoot"></div>
 
 <dialog id="authDialog" class="auth-dialog compact-dialog" aria-labelledby="authDialogTitle">
   <h2 id="authDialogTitle"></h2>
@@ -236,11 +210,7 @@ img { max-width: 100%; }
   </div>
   <div class="scroll">
     <div class="u-body gut" id="uBody">
-      <div id="unitTabs" class="glass-segments" role="group" aria-labelledby="uTitle" hidden>
-        <button type="button" aria-controls="unitWords" data-t="unitWords"></button>
-        <button type="button" aria-controls="unitGrammar" data-t="grammar"></button>
-        <button type="button" aria-controls="unitKanji" data-t="kanjiCatalog"></button>
-      </div>
+      <div id="unitControls"></div>
       <div id="unitWords" class="unit-section"></div>
       <div id="unitGrammar" class="unit-section" hidden></div>
       <div id="unitKanji" class="unit-section" hidden></div>
@@ -357,8 +327,7 @@ THE SOFTWARE.
 <dialog class="auth-dialog compact-dialog" id="lessonSettingsDialog">
   <h2 id="lessonSettingsTitle" data-t="settings"></h2>
   <div class="u-body">
-    <button class="btn" id="lessonSound" type="button"></button>
-    <button class="btn" id="lessonKanji" type="button"></button>
+    <div id="lessonControls"></div>
     <button class="btn btn-main" id="lessonSettingsClose" type="button" data-t="cont"></button>
   </div>
 </dialog>

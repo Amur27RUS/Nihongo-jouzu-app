@@ -58,7 +58,7 @@ const guest = {
       return page.evaluate(() => Object.values(window.__tango.state().dev).reduce((n, d) => n + d.t, 0));
     }
     async function logout(page) {
-      if (await page.isVisible('#profileSettings')) await page.click('#profileSettings');
+      if (await page.isHidden('#profilePreferences')) await page.click('#profileSettings');
       await page.locator('#authLogout').click();
       await page.locator('.sheet-bg .btn-main').click();
       assert.ok(await page.locator('#authLogout').isVisible());
@@ -89,26 +89,23 @@ const guest = {
     assert.ok(await page.isHidden('#authLogout'));
     await page.click('#profileSettings');
     assert.ok(await page.isVisible('#authLogout'));
+    assert.ok(
+      await page
+        .locator('#preferenceControls')
+        .evaluate((el) =>
+          Boolean(
+            el.compareDocumentPosition(document.querySelector('#authLogout')) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+          )
+        )
+    );
     assert.ok(await page.isVisible('#langList'));
-    assert.ok(await page.isHidden('#milestones'));
-    assert.ok(await page.isHidden('#profileCard'));
+    assert.ok(await page.isVisible('#milestones'));
+    assert.ok(await page.isVisible('#profileCard'));
     await page.keyboard.press('Escape');
     assert.ok(await page.isVisible('#profileCard'));
     assert.ok(await page.isVisible('#milestones .awards'));
     assert.equal(await page.evaluate(() => document.activeElement.id), 'profileSettings');
-    assert.equal(
-      await page.evaluate(
-        () =>
-          !!(
-            document
-              .querySelector('#resetBtn')
-              .compareDocumentPosition(document.querySelector('#authLogout')) &
-            Node.DOCUMENT_POSITION_FOLLOWING
-          )
-      ),
-      true,
-      'logout is below profile settings'
-    );
     assert.equal(await page.locator('#authGuestImport').count(), 0, 'manual guest import is removed');
     const second = await device();
     await authenticate(second.page, loginA);

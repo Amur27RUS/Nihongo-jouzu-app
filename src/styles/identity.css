@@ -192,10 +192,6 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
-.set-row[aria-pressed='true'] .setting-icon,
-.set-row[aria-pressed='true'] .setting-value {
-  color: inherit;
-}
 .character-prompt {
   min-height: clamp(94px, 17vh, 156px);
   justify-content: center;
@@ -203,38 +199,6 @@
   background: var(--surface);
   border-radius: 22px;
   padding: 16px;
-}
-.profile-settings-body {
-  display: grid;
-  gap: 16px;
-}
-.lesson-source {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 12px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--surface);
-}
-#profileLesson {
-  --lift: 0px;
-  background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-.lesson-source label {
-  font-weight: 700;
-}
-.lesson-source small {
-  grid-column: 1 / -1;
-  color: var(--muted);
-}
-#profile .legend {
-  margin: 0;
-}
-#themeList {
-  --choices: 2;
 }
 #lessons .topic {
   background: var(--bg);

@@ -105,29 +105,69 @@ async function guest(browser, width, height, colorScheme, reducedMotion) {
     assert.equal(await page.evaluate(() => document.activeElement.id), id);
   }
   await page.click('#profileSettings');
-  assert.ok(await panel.isHidden());
-  for (const key of [
-    'themeList',
-    'kanjiBtn',
-    'soundBtn',
-    'langList',
-    'profileLesson',
-    'exportBtn',
-    'importBtn',
-    'resetBtn',
-  ])
+  assert.ok(await panel.isVisible());
+  const settings = page.locator('#profilePreferences');
+  assert.ok(await settings.evaluate((el) => el.matches(':modal')));
+  for (const key of ['themeList', 'kanjiBtn', 'soundBtn', 'langList', 'reviewHelp'])
     assert.ok(await page.isVisible('#' + key), key);
+  assert.ok(await page.isHidden('#authLogout'));
+  const source = settings.locator('[data-lg-select-trigger]');
+  await source.click();
+  const options = settings.getByRole('option');
+  await options.first().waitFor();
+  assert.equal(await options.count(), 5);
+  await options.last().click();
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('tango-drill-pref')).cur === 'l5');
+  await settings.getByRole('listbox').waitFor({ state: 'hidden' });
+  await settings.locator('[aria-haspopup=menu]').click();
+  await page.waitForSelector('#resetBtn');
+  for (const id of ['exportBtn', 'importBtn', 'resetBtn']) assert.ok(await page.isVisible('#' + id));
+  await page.keyboard.press('Escape');
+  await settings.getByRole('menu').waitFor({ state: 'hidden' });
+  assert.ok(await settings.isVisible());
+  if (width === 390) {
+    const actions = settings.locator('[aria-haspopup=menu]');
+    await actions.click();
+    await page.click('#resetBtn');
+    const confirmation = page.locator('dialog.sheet-bg[open]');
+    await confirmation.locator('.btn-main').click();
+    assert.ok(await settings.isVisible());
+    await actions.click();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#exportBtn')]);
+    assert.match(download.suggestedFilename(), /^nihongo-jouzu-.*[.]json$/);
+    await download.delete();
+    await settings.getByRole('menu').waitFor({ state: 'hidden' });
+  }
+  await page.click('#reviewHelp');
+  await page.waitForSelector('dialog.detail[open]');
+  await page.keyboard.press('Escape');
+  assert.ok(await settings.isVisible());
   await page.click('[data-lang=ja]');
   await page.click('#soundBtn');
-  assert.equal(await page.getAttribute('#soundBtn', 'aria-pressed'), 'false');
+  assert.equal(await page.getAttribute('#soundBtn', 'aria-checked'), 'false');
   await page.click('#closeProfileSettings');
   assert.equal(await page.textContent('#authOpen'), 'ログイン');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'profileSettings');
   await page.click('#profileSettings');
+  assert.equal(await page.getAttribute('#soundBtn', 'aria-checked'), 'false');
   await page.keyboard.press('Escape');
   assert.ok(await panel.isVisible());
   await page.click('[data-tab=home]');
   assert.ok(await panel.isHidden());
+  if (width === 390) {
+    await page.click('#smartBtn');
+    await page.click('#lessonSettings');
+    const sound = page.locator('#lessonSound');
+    assert.equal(await sound.getAttribute('aria-checked'), 'false');
+    await sound.click();
+    await page.waitForSelector('#lessonSound[aria-checked=true]');
+    await page.click('#lessonSettingsClose');
+    assert.ok(await page.isVisible('#lesson'));
+    assert.equal(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('tango-drill-pref')).sound),
+      true
+    );
+  }
   assert.deepEqual(errors, []);
   console.log('Guest profile passed', width, height, colorScheme, reducedMotion);
   await page.close();

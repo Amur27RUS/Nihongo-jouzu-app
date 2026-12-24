@@ -1,51 +1,56 @@
 import { $ } from '../ui/dom.js';
 import { t } from '../core/locale.js';
-import { screen } from '../ui/router.js';
+import { dialogHeader, openPreferences } from '../ui/dialogs.js';
 
-const settings = $('profileSettings');
-const close = $('closeProfileSettings');
+const trigger = $('profileSettings');
+const panel = $('profilePreferences');
 const content = $('profileContent');
-let signedIn = false;
-let editing = false;
-let overviewScroll = 0;
 
-settings.append($('lessonSettings').querySelector('svg').cloneNode(true));
+trigger.append($('lessonSettings').querySelector('svg').cloneNode(true));
+dialogHeader(
+  panel,
+  $('preferenceTitle'),
+  'closeProfileSettings',
+  panel.querySelector('.preference-panel')
+);
 
-function updateLayout() {
-  const welcome = !signedIn && !editing;
-  $('accountPanel').hidden = !welcome;
-  $('profileHeader').classList.toggle('welcome', welcome);
-  $('profileTitle').hidden = welcome;
-  $('profileTitle').textContent = t(editing ? 'settings' : 'profile');
-  settings.hidden = editing;
-  close.hidden = !editing;
-  content.hidden = welcome;
-  $('profileOverview').hidden = !signedIn || editing;
-  $('profilePreferences').hidden = !editing;
-}
-
-function renderProfileLayout(authenticated) {
-  if (authenticated !== signedIn || screen !== 'profile') {
-    editing = false;
-    overviewScroll = 0;
+function renderProfileLayout(signedIn) {
+  const wasSignedIn = $('accountPanel').hidden;
+  if (signedIn !== wasSignedIn) {
+    panel.close();
     content.scrollTop = 0;
   }
-  signedIn = authenticated;
-  updateLayout();
+  $('accountPanel').hidden = signedIn;
+  $('profileHeader').classList.toggle('welcome', !signedIn);
+  $('profileTitle').hidden = !signedIn;
+  $('profileTitle').textContent = t('profile');
+  content.hidden = !signedIn;
+  $('profileOverview').hidden = !signedIn;
+  if (panel.open) panel.dispatchEvent(new Event('preferencesrender'));
 }
 
-function showSettings(show) {
-  if (show) overviewScroll = content.scrollTop;
-  editing = show;
-  updateLayout();
-  content.scrollTop = show ? 0 : overviewScroll;
-  (show ? close : settings).focus({ preventScroll: true });
-}
-
-settings.onclick = () => showSettings(true);
-close.onclick = () => showSettings(false);
-$('profile').addEventListener('keydown', (event) => {
-  if (editing && event.key === 'Escape' && !document.querySelector('dialog[open]')) showSettings(false);
+trigger.onclick = () => {
+  openPreferences(panel);
+  trigger.setAttribute('aria-expanded', 'true');
+  panel.querySelector('.preference-scroll').scrollTop = 0;
+};
+panel.addEventListener('close', () => {
+  trigger.setAttribute('aria-expanded', 'false');
+  if (trigger.offsetWidth) trigger.focus({ preventScroll: true });
+});
+panel.addEventListener('click', (event) => {
+  if (event.target !== panel || panel.querySelector('[data-lg-menu-popup]')) return;
+  const r = panel.getBoundingClientRect();
+  if (
+    event.clientX < r.left ||
+    event.clientX > r.right ||
+    event.clientY < r.top ||
+    event.clientY > r.bottom
+  )
+    panel.close();
+});
+panel.addEventListener('cancel', (event) => {
+  if (panel.querySelector('[data-lg-menu-popup]')) event.preventDefault();
 });
 
 export { renderProfileLayout };

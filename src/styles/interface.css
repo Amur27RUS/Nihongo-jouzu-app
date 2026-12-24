@@ -7,8 +7,6 @@
 .screen,
 .scroll,
 .h-body > *,
-.profile-settings-body,
-.set,
 .award-name,
 .award-info {
   min-width: 0;
@@ -40,23 +38,6 @@
 #profile .award-name strong {
   min-width: 0;
 }
-#profile .settings-toggles {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-#profile .set-row > span:first-child {
-  min-width: 0;
-}
-#profile .lesson-source {
-  grid-template-columns: minmax(0, 1fr) fit-content(48%);
-}
-#profileLesson {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  justify-content: center;
-}
-#profileLesson svg {
-  flex: none;
-}
 #avatarPalette {
   width: min(264px, calc(100vw - 56px));
 }
@@ -71,41 +52,12 @@
   display: grid;
   place-items: center;
 }
-:is(#tabs, .glass-segments),
-:is(#tabs, .glass-segments) button {
+#tabs,
+#tabs button {
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-}
-.glass-segments {
-  display: grid;
-  grid-template-columns: repeat(var(--choices, 3), minmax(0, 1fr));
-  box-sizing: border-box;
-  width: 100%;
-  padding: 4px;
-  gap: 4px;
-  flex: none;
-}
-.glass-segments button {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  min-height: var(--tap-size);
-  padding: 6px 2px;
-  line-height: 1.25;
-  font-size: 14px;
-  font-weight: 500;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: color-mix(in srgb, var(--ink) 70%, var(--muted));
-}
-.glass-segments button[aria-pressed='true'] {
-  background: var(--card);
-  border-color: var(--line);
-  color: var(--ink);
-  font-weight: 700;
 }
 #uBody {
   overflow: clip;

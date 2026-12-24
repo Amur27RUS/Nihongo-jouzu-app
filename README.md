@@ -15,7 +15,7 @@ A mobile-friendly app for drilling Japanese vocabulary and grammar from **Genki 
 - **Profile**: streak, total XP, a 20-week activity grid, achievements, and Russian, English, or Japanese interface language.
 - **Accounts**: registration and sign-in with a username and a permanent secret code, with sign-out available in the profile. Each account has separate progress stored in SQLite and synced across devices.
 - Light and dark themes.
-- **Progress backups**: export to JSON and restore on another device from the profile.
+- **Progress backups**: export and restore JSON under Profile → Settings → Manage progress.
 
 ## 🚀 Getting started
 
@@ -26,7 +26,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m server.app
 ```
-Open `http://127.0.0.1:8765/`, then go to **Profile → Sign in → Create account**. Usernames must contain 3–32 Latin letters, digits, or underscores (`_`), and are case-insensitive. New accounts use a four-digit password entered once. To sign in with an older password containing letters or more than four digits, paste the full password into the code field. Self-service recovery for forgotten codes is not yet available.
+Open `http://127.0.0.1:8765/`, then go to **Profile → Create account**. Usernames must contain 3–32 Latin letters, digits, or underscores (`_`), and are case-insensitive. New accounts use a four-digit password entered once. To sign in with an older password containing letters or more than four digits, paste the full password into the code field. Self-service recovery for forgotten codes is not yet available.
 
 The backend stores accounts, sessions, and progress in `instance/nihongo.sqlite3`. This file and the local Python environment are excluded from Git. Codes are stored using PBKDF2-HMAC-SHA256 with individual random salts and 600,000 iterations. Sessions use random tokens in HttpOnly/SameSite cookies and expire after 30 days. The server rate-limits repeated sign-in attempts.
 
@@ -36,7 +36,7 @@ You can still open `index.html` directly for guest use without a backend. Accoun
 
 For production, run a WSGI server such as Gunicorn behind an HTTPS reverse proxy. Set `NIHONGO_ORIGIN=https://your-domain` to configure the allowed app origin and Secure cookies. The built-in Flask server is for development. See the VPS deployment instructions below and [deployment notes](deploy/DEPLOYMENT.md). When backing up a running SQLite database, use its backup API to include data from the WAL journal.
 
-To transfer progress or save it before clearing browser data, use **Profile → Backup → Save to file**. On another device, choose **Restore from file** and confirm replacement. Backups include vocabulary progress, grammar, mistakes, review schedules, XP, streaks, and completed topics. Language, audio, and kanji settings remain device-specific.
+To transfer progress or save it before clearing browser data, use **Profile → Settings → Manage progress → Save to file**. On another device, choose **Restore from file** and confirm replacement. Backups include vocabulary progress, grammar, mistakes, review schedules, XP, streaks, and completed topics. Language, audio, and kanji settings remain device-specific.
 
 Restoring a backup **replaces** current progress, including the server copy when sync is enabled. Save your current progress to a separate file first. Only Nihongo jouzu backups up to 5 MB are accepted; invalid files or save failures leave current progress unchanged.
 
@@ -54,9 +54,10 @@ src/lesson/                 Planning, scoring, question controls, handwriting an
 src/screens/                Home, unit, notes, kanji catalogue and dictionary
 src/profile/                Profile, account forms, achievements and backups
 src/ui/                     Shared dialogs, buttons, progress indicators, sound and motion
-src/glass.js                Moerat surfaces, pointer interaction and rendering lifecycle
+src/glass.js                Shared Moerat scene, native surfaces and lesson tabs
 src/styles/main.css         CSS entry point with explicit import order
-src/vendor/moerat.md        How to rebuild the bundled Liquid Glass renderer
+src/profile/controls.js     Shared preferences, lesson picker and progress menu
+src/vendor/moerat.md        Liquid Glass components, build and fallback behavior
 server/app.py               Flask backend: accounts, sessions, SQLite, progress and admin APIs
 server/monitor.html         VPS dashboard and user administration
 server/static/globe.js      Interactive VPN connection globe

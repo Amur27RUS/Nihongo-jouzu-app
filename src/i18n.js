@@ -160,7 +160,8 @@ window.TANGO_I18N = (() => {
     appearance: 'Тема',
     dayTheme: 'Дневная',
     nightTheme: 'Ночная',
-    advancedSettings: 'Расширенные настройки',
+    wordSource: 'Новые слова',
+    progressMenu: 'Управление прогрессом',
     backupTitle: 'Резервная копия',
     backupNote:
       'Сохраните прогресс в файл, чтобы перенести его в другой браузер или на другое устройство. Настройки остаются на устройстве.',
@@ -556,7 +557,8 @@ window.TANGO_I18N = (() => {
     appearance: 'Theme',
     dayTheme: 'Light',
     nightTheme: 'Dark',
-    advancedSettings: 'Advanced settings',
+    wordSource: 'New words',
+    progressMenu: 'Manage progress',
     backupTitle: 'Progress backup',
     backupNote:
       'Save progress to a file to move it to another browser or device. Settings stay on this device.',
@@ -942,7 +944,8 @@ window.TANGO_I18N = (() => {
     appearance: 'テーマ',
     dayTheme: 'ライト',
     nightTheme: 'ダーク',
-    advancedSettings: '詳細設定',
+    wordSource: '新しい言葉',
+    progressMenu: '進捗の管理',
     backupTitle: 'バックアップ',
     backupNote:
       'しんちょくを ファイルに ほぞんして、ほかの ブラウザーや デバイスに うつせます。せっていは この デバイスに のこります。',

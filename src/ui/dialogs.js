@@ -1,13 +1,13 @@
 import { el, action, $ } from './dom.js';
 import { t } from '../core/locale.js';
 
-function dialogHeader(dialog, heading, closeId) {
+function dialogHeader(dialog, heading, closeId, container = dialog) {
   const top = el('header', 'compact-dialog-heading');
   const close = dialogClose(dialog, closeId);
   if (heading.id) dialog.setAttribute('aria-labelledby', heading.id);
   else dialog.setAttribute('aria-label', heading.textContent);
   top.append(heading, close);
-  dialog.prepend(top);
+  container.prepend(top);
 }
 function dialogClose(dialog, closeId) {
   const close = action('', () => dialog.close(), 'icon-btn');
@@ -21,6 +21,11 @@ function dialogClose(dialog, closeId) {
 dialogHeader($('authDialog'), $('authDialogTitle'), 'authClose');
 dialogHeader($('kanjiIntro'), $('introHeading'), 'introClose');
 dialogHeader($('lessonSettingsDialog'), $('lessonSettingsTitle'));
+
+function openPreferences(dialog) {
+  dialog.showModal();
+  dialog.dispatchEvent(new Event('preferencesrender'));
+}
 
 function bottomPanel(title) {
   const dialog = el('dialog', 'auth-dialog detail');
@@ -78,4 +83,4 @@ function sheet(title, text, yes, no, onYes) {
   cancel.focus();
 }
 
-export { dialogClose, sheet, chooser, bottomPanel };
+export { dialogHeader, dialogClose, sheet, chooser, bottomPanel, openPreferences };

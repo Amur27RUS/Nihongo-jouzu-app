@@ -40,6 +40,7 @@ async function check(browser) {
   await page.click('#profileSettings');
   const previous = await words.first().elementHandle();
   await page.click('[data-lang="en"]');
+  await page.keyboard.press('Escape');
   await open();
   assert.equal(await previous.evaluate((e) => e.isConnected), false);
   assert.equal(await words.count(), count);

@@ -91,7 +91,6 @@
 #lessons .meta,
 .d-row .k small,
 .history small,
-.lesson-source small,
 .intro-n {
   color: var(--quiet);
   line-height: 1.4;
@@ -179,11 +178,7 @@
   background: var(--soft);
   color: color-mix(in srgb, var(--accent) 75%, var(--ink));
 }
-#profile .settings-toggles .set-row {
-  padding: 12px;
-  line-height: 1.35;
-}
-#profile :is(.history, .awards, .lesson-source) {
+#profile :is(.history, .awards) {
   border-radius: 20px;
 }
 #profile .award {
@@ -196,13 +191,7 @@
 #profile .award-name {
   line-height: 1.35;
 }
-#profile .profile-settings-body > div {
-  min-width: 0;
-}
 @media (max-width: 350px) {
-  #profile .settings-toggles {
-    grid-template-columns: 1fr;
-  }
   .chip {
     padding-inline: 4px;
   }

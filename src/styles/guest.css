@@ -70,8 +70,7 @@ body:has(#profile:not([hidden]) .guest-invite:not([hidden]))::before {
   align-items: center;
   justify-content: space-between;
 }
-#profileSettings,
-#closeProfileSettings {
+#profileSettings {
   flex: none;
   width: var(--tap-size);
   height: var(--tap-size);
@@ -93,8 +92,7 @@ body:has(#profile:not([hidden]) .guest-invite:not([hidden]))::before {
     inset 0 -1px 2px #ffffff3b,
     0 5px 16px #2c227812;
 }
-#profileSettings svg,
-#closeProfileSettings svg {
+#profileSettings svg {
   width: 22px;
   height: 22px;
 }

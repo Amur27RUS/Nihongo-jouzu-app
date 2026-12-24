@@ -1,11 +1,8 @@
-The standalone web build embeds the vanilla API of
-[@moerat/liquid-glass](https://moerat.dev/liquid-glass) 0.1.0, including its
-render worker. The MIT notice in moerat.LICENSE is included by tools/build.py.
-To regenerate moerat.min.js from a temporary directory, run the following
-and copy moerat.min.js and node_modules/@moerat/liquid-glass/LICENSE here.
+# Liquid Glass integration
 
-```sh
-npm install --ignore-scripts --legacy-peer-deps @moerat/liquid-glass@0.1.0 esbuild@0.28.2
-echo 'export { createGlassScene, createLensMachine, lensShapes, lensRoom } from "@moerat/liquid-glass";' > glass.mjs
-node_modules/.bin/esbuild glass.mjs --bundle --format=iife --global-name=Moerat --minify --target=es2022 --outfile=moerat.min.js
-```
+The web app imports the official [Moerat React components](https://github.com/unzoid/liquid-glass/tree/main/packages/liquid-glass) from `@moerat/liquid-glass/react`. The package and React versions are pinned in `package.json` and `package-lock.json`. Run `npm ci` and `npm run build` to regenerate the self-contained page, including the renderer, worker and license notices.
+
+- `src/glass.js` mounts one `GlassScene` for the whole app. React portals put the controls in the existing DOM. `GlassSegmented` handles lesson tabs. Existing search, icon buttons and the settings surface use the scene's `addSurface` API.
+- `src/profile/controls.js` uses `GlassSegmented` for language and theme, `GlassSelect` for the source lesson and `GlassMenu` for backup and reset actions. Both lesson and profile preferences use the same `GlassSwitch` rows.
+- A native modal dialog provides focus containment, Escape and background isolation. Keep popups inside the dialog so they remain interactive in the browser's top layer. The bottom navigation stays flat and uses its own drag handler.
+- `src/styles/preferences.css` sets sizing, theme variables and the solid fallback. Exclude the rotating guest scene from backdrop capture. Run `node tools/glass.browser.cjs` and `node tools/guest.browser.cjs` to check interaction with and without WebGL.

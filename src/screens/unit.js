@@ -12,28 +12,19 @@ import { renderNote } from './notes.js';
 import { pickWeak } from '../lesson/plan.js';
 import { kanjiGrid } from './kanji.js';
 
-// Keep the buttons mounted across unit changes so the glass surface, drag
-// handlers and keyboard focus survive content refreshes.
-const unitNav = $('unitTabs');
-const unitButtons = [...unitNav.querySelectorAll('button')];
-function selectUnitSection(index) {
-  unitState.section = index;
-  unitButtons.forEach((button, i) => {
-    button.setAttribute('aria-pressed', String(i === index));
-    $(button.getAttribute('aria-controls')).hidden = i !== index;
-  });
-}
-unitButtons.forEach((button, index) => {
-  button.onclick = () => selectUnitSection(index);
-});
+import { setUnitTabs } from '../glass.js';
+
+const sections = ['unitWords', 'unitGrammar', 'unitKanji'];
 function updateUnitTabs() {
-  for (const button of unitButtons) {
-    button.hidden = !$(button.getAttribute('aria-controls')).childElementCount;
+  const available = sections.filter((id) => $(id).childElementCount);
+  function select(id) {
+    unitState.section = sections.indexOf(id);
+    for (const section of sections) $(section).hidden = section !== id;
   }
-  const count = unitButtons.filter((button) => !button.hidden).length;
-  unitNav.hidden = count < 2;
-  unitNav.style.setProperty('--choices', count);
-  selectUnitSection(unitButtons[unitState.section]?.hidden === false ? unitState.section : 0);
+  const current = sections[unitState.section];
+  const selected = available.includes(current) ? current : available[0];
+  select(selected);
+  setUnitTabs(available, selected, select);
 }
 function lessonTools(body) {
   const selected = new Set(),

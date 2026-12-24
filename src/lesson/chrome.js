@@ -2,7 +2,7 @@ import { $, el } from '../ui/dom.js';
 import { activeLesson } from './state.js';
 import { t } from '../core/locale.js';
 import { calm } from '../ui/motion.js';
-import { PREF, setPreference } from '../core/storage.js';
+import { openPreferences } from '../ui/dialogs.js';
 
 const qEl = $('q'),
   foot = $('foot'),
@@ -49,12 +49,6 @@ function animateQuestionEntrance(first) {
     { duration: first ? 190 : 155, easing: 'cubic-bezier(.2,.8,.25,1)' }
   );
 }
-function renderLessonSettings() {
-  $('lessonSound').textContent = t('sound') + ': ' + t(PREF.sound ? 'on' : 'off');
-  $('lessonSound').setAttribute('aria-pressed', String(!!PREF.sound));
-  $('lessonKanji').textContent = t('kanji') + ': ' + t(PREF.kanji ? 'on' : 'off');
-  $('lessonKanji').setAttribute('aria-pressed', String(!!PREF.kanji));
-}
 $('nativeAppSettings').hidden = !window.webkit?.messageHandlers?.nihongoUI;
 $('nativeAppSettings').onclick = () =>
   window.webkit?.messageHandlers?.nihongoUI?.postMessage('settings');
@@ -64,16 +58,7 @@ $('lessonSettings').onclick = () => {
     bridge.postMessage('settings');
     return;
   }
-  renderLessonSettings();
-  $('lessonSettingsDialog').showModal();
-};
-$('lessonSound').onclick = () => {
-  setPreference('sound', !PREF.sound);
-  renderLessonSettings();
-};
-$('lessonKanji').onclick = () => {
-  setPreference('kanji', PREF.kanji === false);
-  renderLessonSettings();
+  openPreferences($('lessonSettingsDialog'));
 };
 $('lessonSettingsClose').onclick = () => $('lessonSettingsDialog').close();
 

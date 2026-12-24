@@ -25,17 +25,17 @@ function downloadBackup() {
     backupStatus('backupExportError');
   }
 }
-$('exportBtn').onclick = downloadBackup;
+
 $('saveCopy').onclick = downloadBackup;
-$('importBtn').onclick = () => {
+function chooseBackup() {
   $('backupFile').value = '';
   $('backupFile').click();
-};
+}
 $('backupFile').onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const owner = storageKey;
-  $('importBtn').disabled = true;
+  $('backupFile').disabled = true;
   let progress;
   try {
     if (file.size > window.TANGO_BACKUP.MAX_BYTES) throw new Error('File too large');
@@ -45,7 +45,7 @@ $('backupFile').onchange = async (e) => {
     return;
   } finally {
     $('backupFile').value = '';
-    $('importBtn').disabled = false;
+    $('backupFile').disabled = false;
   }
   sheet(t('backupRestoreTitle'), t('backupRestoreText'), t('backupRestoreYes'), t('resetNo'), () => {
     try {
@@ -60,9 +60,11 @@ $('backupFile').onchange = async (e) => {
     }
   });
 };
-$('resetBtn').onclick = () =>
+function confirmReset() {
   sheet(t('resetTitle'), t('resetText'), t('resetYes'), t('resetNo'), () => {
     resetProgress();
     save(true);
     refresh();
   });
+}
+export { chooseBackup, downloadBackup, confirmReset };

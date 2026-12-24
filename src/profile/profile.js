@@ -1,24 +1,17 @@
 import { renderAccount } from './account.js';
-import { currentLesson, totalXp, streak, isNew } from '../core/study.js';
+import { totalXp, streak } from '../core/study.js';
 import { $, el } from '../ui/dom.js';
-import { t, lessonName, lang, localizeWords, applyStatic } from '../core/locale.js';
+import { t } from '../core/locale.js';
 import { countUp, calm, bump } from '../ui/motion.js';
 import { milestones } from './awards.js';
-import { setLessonButton } from '../ui/progress.js';
-import { lessonOf, COURSE, wordsOf } from '../core/course.js';
-import { PREF, setPreference } from '../core/storage.js';
 import { progressState } from '../core/session.js';
 import { dayKey } from '../core/utils.js';
-import { renderSync } from './sync-status.js';
-import { syncState } from '../core/sync.js';
-import { chooser } from '../ui/dialogs.js';
 
 let profSeen = null;
 function renderProfile(reset = false) {
   if (reset) profSeen = null;
   renderAccount();
-  const cur = currentLesson(),
-    xp = totalXp(),
+  const xp = totalXp(),
     stats = $('pStats');
   stats.replaceChildren();
   const xpValue = el('b', '', xp);
@@ -33,17 +26,7 @@ function renderProfile(reset = false) {
   countUp(xpValue, profSeen ?? xp, xp, 600);
   profSeen = xp;
   milestones();
-  setLessonButton($('profileLesson'), lessonName(lessonOf(cur)));
-  $('soundValue').textContent = t(PREF.sound ? 'on' : 'off').toUpperCase();
-  $('kanjiValue').textContent = t(PREF.kanji !== false ? 'on' : 'off').toUpperCase();
-  $('soundBtn').setAttribute('aria-pressed', String(!!PREF.sound));
-  $('kanjiBtn').setAttribute('aria-pressed', String(PREF.kanji !== false));
-  document
-    .querySelectorAll('#langList button')
-    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang())));
 }
-
-// XP of one day, summed over all devices (each device keeps its last 60 days)
 
 // the last seven days; `pop` (true, or a test on the date) lights those streak days up one after another,
 // `todayLate` lights today last, after a pause
@@ -114,35 +97,5 @@ function streakSplash(n, done) {
 }
 
 const WD = ['日', '月', '火', '水', '木', '金', '土'];
-
-document.querySelectorAll('#langList button').forEach((b) => {
-  b.onclick = () => {
-    if (b.dataset.lang === lang()) return;
-    setPreference('lang', b.dataset.lang);
-    localizeWords();
-    applyStatic();
-    renderSync(syncState);
-    renderProfile();
-  };
-});
-$('soundBtn').onclick = () => {
-  setPreference('sound', !PREF.sound);
-  renderProfile();
-};
-
-$('profileLesson').onclick = () =>
-  chooser(
-    t('curTitle'),
-    COURSE.map((l) => [l.id, lessonName(l), t('newN', wordsOf(l.id).filter(isNew).length)]),
-    currentLesson(),
-    (id) => {
-      setPreference('cur', id);
-      renderProfile();
-    }
-  );
-$('kanjiBtn').onclick = () => {
-  setPreference('kanji', PREF.kanji === false);
-  renderProfile();
-};
 
 export { streakSplash, renderProfile };

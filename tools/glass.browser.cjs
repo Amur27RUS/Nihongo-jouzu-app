@@ -69,8 +69,25 @@ const path = require('node:path');
       await page.waitForSelector('#profile');
       await page.waitForTimeout(250); // finish tab entry
       await page.tap('#profileSettings');
+      await page.waitForSelector('#profilePreferences[open] [data-lg-segmented]');
+      assert.equal(await page.locator('#profilePreferences [data-lg-switch]').count(), 2);
+      assert.ok(await page.locator('#profileOverview').isVisible());
       if (!fallback)
         await page.waitForSelector('#langList[data-lg-entered],#langList[data-lg-fallback]');
+      async function expectSound(enabled) {
+        await page.waitForFunction((checked) => {
+          const control = document.querySelector('#soundBtn');
+          const track = control.getBoundingClientRect();
+          const thumb = control.querySelector('[data-lg-switch-thumb]').getBoundingClientRect();
+          const right = thumb.x + thumb.width / 2 > track.x + track.width / 2;
+          return control.getAttribute('aria-checked') === String(checked) && right === checked;
+        }, enabled);
+      }
+      await expectSound(true);
+      await page.tap('#soundBtn');
+      await expectSound(false);
+      await page.tap('label[for=soundBtn] span:nth-child(2)');
+      await expectSound(true);
       await drag('#langList', 0.16, 0.84);
       assert.equal(await page.locator('html').getAttribute('lang'), 'ja');
       await page.waitForTimeout(250);
@@ -81,7 +98,7 @@ const path = require('node:path');
         await page.setViewportSize({ width, height: 740 });
         for (const lang of ['en', 'ja', 'ru']) {
           await page.tap('[data-lang=' + lang + ']');
-          await page.waitForSelector('[data-lang=' + lang + '][aria-pressed=true]');
+          await page.waitForSelector('[data-lang=' + lang + '][aria-checked=true]');
           assert.ok(
             await nav
               .locator('button')
@@ -126,17 +143,20 @@ const path = require('node:path');
           await page.tap('#profileSettings');
         }
       }
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#profilePreferences', { state: 'hidden' });
       await page.focus('[data-tab=home]');
       await page.keyboard.press('Enter');
       await page.waitForSelector('#home');
       const sections = page.locator('#unitTabs');
-      const selected = () => sections.locator('[aria-pressed=true]').getAttribute('aria-controls');
+      const selected = () => sections.locator('[aria-selected=true]').getAttribute('aria-controls');
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 700 });
         await page.tap('[data-lesson=l5]');
         await sections.waitFor();
         if (!fallback)
           await page.waitForSelector('#unitTabs[data-lg-entered],#unitTabs[data-lg-fallback]');
+        assert.ok(await sections.evaluate((n) => n.matches('[data-lg-segmented][role=tablist]')));
         const bounds = await sections.boundingBox();
         assert.equal(await selected(), 'unitWords');
         await drag('#unitTabs', 0.16, 0.84, true);

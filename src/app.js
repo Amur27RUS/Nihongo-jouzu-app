@@ -26,9 +26,9 @@ import { localizeWords, applyStatic } from './core/locale.js';
 
 import './screens/practice.js';
 import './lesson/navigation.js';
-import './ui/theme.js';
+import { initGlass } from './glass.js';
 import './profile/dust.js';
-import './profile/backup.js';
+
 configureViews({
   lesson: renderQuestion,
   home: renderHome,
@@ -126,6 +126,7 @@ if (location.hash === '#debug')
 persist();
 localizeWords();
 applyStatic();
+initGlass();
 setSync('local');
 renderAccount();
 renderHome();

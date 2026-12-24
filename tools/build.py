@@ -30,10 +30,15 @@ def bundle(entry, *options):
     ], cwd=ROOT, encoding='utf-8').rstrip()
 
 
+def license_text(package):
+    return (ROOT / 'node_modules' / package / 'LICENSE').read_text(encoding='utf-8')
+
+
 def scripts():
     data = '\n'.join(read(name).rstrip() for name in DATA)
     legacy = compact_json('legacy-v1.json')
-    app = bundle('src/app.js', '--format=iife', '--platform=browser')
+    app = bundle('src/app.js', '--format=iife', '--platform=browser', '--minify',
+                 '--define:process.env.NODE_ENV="production"')
     return f"""<script>
 {data}
 // Original topic:index order, used only to migrate v1 progress.
@@ -45,13 +50,12 @@ window.TANGO_LEGACY_V1 = {legacy};
 {read('vendor/lottie-web.LICENSE.md')}*/
 {read('vendor/lottie_light.min.js')}
 </script>
-<script>
-{app}
-</script>
-<script>/* @moerat/liquid-glass 0.1.0
-{read('vendor/moerat.LICENSE')}*/
-{read('vendor/moerat.min.js')}
-{read('glass.js')}</script>"""
+<script>/* @moerat/liquid-glass
+{license_text('@moerat/liquid-glass')}
+{license_text('react')}
+{license_text('react-dom')}
+{license_text('scheduler')}*/
+{app}</script>"""
 
 
 def build():
