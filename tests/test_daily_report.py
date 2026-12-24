@@ -20,24 +20,26 @@ class DailyReportTests(unittest.TestCase):
     def test_stale_snapshot_is_unknown(self):
         self.assertEqual(r.sanitize({'generated_at': 10, 'services': [{'name': 'app', 'status': 'running'}]}, 200), {'services': {}})
 
-    def test_remote_missing_snapshot_reports_collection_failure(self):
+    def test_missing_local_snapshot_never_adds_remote_checks(self):
         response = MagicMock()
         response.__enter__.return_value.status = 200
         with patch.object(r.Path, 'read_text', side_effect=FileNotFoundError), patch.object(r.urllib.request, 'urlopen', return_value=response):
             data = r.current_data(100)
-        self.assertFalse(data['services']['Hostinger · сбор метрик'])
-        self.assertIsNone(data['services']['Hostinger · VPN · AmneziaWG awg0'])
+        self.assertEqual(data, {'services': {'Uptime Kuma': True}})
 
-    def test_two_server_report_fits_telegram_and_separates_hosts(self):
+    def test_retired_checks_in_history_do_not_trigger_warnings(self):
         db = r.connect(':memory:')
-        names = ['HTTPS · Caddy','Nihongo HTTPS','Nihongo jouzu','TeamSpeak','Uptime Kuma','VPN · AmneziaWG','VPN · DNS',
-                 'Hostinger · HTTPS','Hostinger · HTTPS · Caddy','Hostinger · VPN · AmneziaWG Docker',
-                 'Hostinger · VPN · AmneziaWG awg0','Hostinger · сбор метрик']
-        current = {'services':dict.fromkeys(names,False), 'hostinger': {'services': {'VPN':False}, 'disk': 80}}
-        report = r.render(db,0,86400,current)
-        self.assertIn('<b>AdminVPS</b>', report)
-        self.assertIn('<b>HOSTINGER</b>', report)
-        self.assertLess(len(report)+100,4096)
+        old = {'services': {'TeamSpeak': True, 'Hostinger · HTTPS': False},
+               'hostinger': {'services': {'VPN': False}, 'cpu': 98}}
+        db.execute('INSERT INTO samples VALUES (?, ?)', (0, r.json.dumps(old)))
+        report = r.render(db, 0, 60, {'services': {'TeamSpeak': True}})
+        self.assertIn('AdminVPS', report)
+        self.assertIn('все сервисы работают', report)
+        self.assertIn('100.00%', report)
+        self.assertNotIn('hostinger', report.lower())
+        self.assertNotIn('amuru.tech', report)
+        self.assertNotIn('98.0%', report)
+        self.assertLess(len(report), 4096)
 
     def test_secret_and_ips_not_stored(self):
         result = r.sanitize({'generated_at': 10, 'vpn': {'peers': [{'endpoint':'secret'}], 'recent_count': 2}}, 11)

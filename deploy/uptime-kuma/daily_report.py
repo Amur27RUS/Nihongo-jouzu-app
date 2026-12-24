@@ -56,15 +56,6 @@ def current_data(now):
             data['services']['Uptime Kuma'] = response.status == 200
     except Exception:
         data['services']['Uptime Kuma'] = False
-    try:
-        remote = sanitize(json.loads((SNAPSHOT.parent / 'hostinger/status.json').read_text()), now)
-    except (OSError, ValueError, TypeError):
-        remote = {'services': {}}
-    data['hostinger'] = remote
-    data['services']['Hostinger · сбор метрик'] = bool(remote['services'])
-    for name in ('VPN · AmneziaWG Docker', 'VPN · AmneziaWG awg0', 'HTTPS · Caddy'):
-        data['services']['Hostinger · ' + name] = remote['services'].get(name)
-    data['services']['Hostinger · HTTPS'] = remote['services'].get('Nihongo HTTPS')
     return data
 
 
@@ -117,20 +108,18 @@ def duration(seconds):
 def render(db, start, end, current):
     rows = [(t, json.loads(d)) for t, d in db.execute(
         'SELECT time, data FROM samples WHERE time >= ? AND time <= ? ORDER BY time', (start - MAX_GAP, end))]
-    names = sorted(set(current['services']).union(*(set(d['services']) for _, d in rows)),
-                   key=lambda name: (name.startswith('Hostinger · '), name))
-    lines = ['📊 <b>VPS · ежедневный отчёт</b>',
+    # Samples from before decommissioning still share this reporting window.
+    names = set(current['services'])
+    for _, data in rows:
+        names.update(data['services'])
+    names = sorted(name for name in names if not name.startswith('Hostinger · '))
+    lines = ['📊 <b>AdminVPS · ежедневный отчёт</b>',
              datetime.fromtimestamp(start, MSK).strftime('%d.%m %H:%M') + ' — ' + datetime.fromtimestamp(end, MSK).strftime('%d.%m %H:%M МСК'), '']
     lines.append('<b>Сейчас:</b> ' + ('✅ все сервисы работают' if names and all(current['services'].get(n) is True for n in names) else '⚠️ есть сбои или нет свежих данных'))
     lines += ['', '<b>ДОСТУПНОСТЬ СЕРВИСОВ</b>', '']
     if not names:
         lines.append('⚪ Нет данных наблюдения за сервисами.')
-    group = None
     for name in names:
-        server = 'HOSTINGER' if name.startswith('Hostinger · ') else 'AdminVPS'
-        if server != group:
-            lines += [f'<b>{server}</b>', '']
-            group = server
         up, down, unknown, incidents = summarize(rows, start, end, name)
         state = current['services'].get(name)
         icon = '✅' if state is True else '❌' if state is False else '⚪'
@@ -150,20 +139,8 @@ def render(db, start, end, current):
         lines.append(f'• Диск сейчас: <b>{current["disk"]:.1f}%</b> занят')
     if current.get('banned') is not None:
         lines.append(f'• Fail2ban: <b>{current["banned"]}</b> заблокированных IP сейчас')
-    if 'hostinger' in current:
-        lines += ['', '<b>HOSTINGER · НАГРУЗКА</b>']
-        for key, title, unit in [('cpu', 'CPU', '%'), ('memory', 'RAM', '%'), ('vpn', 'Активные VPN-клиенты', '')]:
-            values = [d['hostinger'][key] for t, d in rows if t >= start and d.get('hostinger', {}).get(key) is not None]
-            if values:
-                lines.append(f'• {title}: <b>{sum(values)/len(values):.1f}{unit} / {max(values):.1f}{unit}</b>')
-        remote = current['hostinger']
-        if remote.get('disk') is not None:
-            lines.append(f'• Диск сейчас: <b>{remote["disk"]:.1f}%</b> занят')
-        if not remote.get('services'):
-            lines.append('⚪ Нет свежих данных с Hostinger.')
     lines += ['', '<i>Доступность рассчитана только за время наблюдений. VPN проверяется по состоянию интерфейса или контейнера, TeamSpeak — контейнера.</i>',
-              '', '<a href="https://amuru.tech/status">Панель двух серверов →</a>',
-              '<a href="https://78-17-240-144.sslip.io/status">Прямой адрес основной панели</a>']
+              '', '<a href="https://78-17-240-144.sslip.io/status">Панель AdminVPS →</a>']
     return '\n'.join(lines)
 
 

@@ -315,11 +315,9 @@ def create_app(config=None):
             return error('monitorForbidden', 403)
         try:
             server = request.args.get('server', 'primary')
-            paths = {'primary': Path(app.config['MONITOR_FILE']),
-                     'hostinger': Path(app.config['MONITOR_FILE']).parent / 'hostinger' / 'status.json'}
-            if server not in paths:
+            if server != 'primary':
                 return error('monitorUnknownServer', 404)
-            data = json.loads(paths[server].read_text())
+            data = json.loads(Path(app.config['MONITOR_FILE']).read_text())
             generated = float(data['generated_at'])
             if not all(k in data for k in ('vpn', 'services', 'memory', 'disk', 'history')):
                 raise ValueError('Incomplete snapshot')
@@ -339,18 +337,13 @@ def create_app(config=None):
         if not monitor_allowed(user):
             return error('monitorForbidden', 403)
         now = time.time()
-        base = Path(app.config['MONITOR_FILE'])
-        servers = []
-        for key, name, description, path in [
-            ('primary', 'AdminVPS', 'Nihongo jouzu · TeamSpeak · VPN', base),
-            ('hostinger', 'Hostinger', 'amuru.tech · AmneziaWG', base.parent / 'hostinger/status.json')]:
-            result = dict(id=key, name=name, description=description, state='unavailable', generated_at=None)
-            try:
-                result.update(summarize(json.loads(path.read_text()), now))
-            except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                pass
-            servers.append(result)
-        return jsonify(servers=servers, server_time=now)
+        result = dict(id='primary', name='AdminVPS', description='Nihongo jouzu · TeamSpeak · VPN',
+                      state='unavailable', generated_at=None)
+        try:
+            result.update(summarize(json.loads(Path(app.config['MONITOR_FILE']).read_text()), now))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass
+        return jsonify(servers=[result], server_time=now)
 
     @app.get('/api/monitor/uptime')
     def monitor_uptime():

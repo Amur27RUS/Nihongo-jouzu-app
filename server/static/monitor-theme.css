@@ -112,7 +112,7 @@ td .btn {padding:7px 12px;min-height:36px;font-size:12px}
  .fleet-stats>div{padding:12px 10px}.fleet-stats dd{font-size:22px}.fleet-stats>div:last-child dd{font-size:18px}
  .fleet-stats dt{font-size:11px}.login{padding:24px;margin:32px auto}.security-card{padding:14px}
  #uptimeRows td:first-child{padding-left:0}#uptimeRows tr:hover{background:transparent}
- #serverSelect{max-width:100%}.top .actions{margin-left:auto}
+ .top .actions{margin-left:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 

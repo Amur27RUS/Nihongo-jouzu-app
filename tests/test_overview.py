@@ -38,7 +38,7 @@ class OverviewTests(unittest.TestCase):
         self.assertIsNone(result['metrics']['memory'])
         self.assertIsNone(result['metrics']['cpu'])
 
-    def test_admin_auth_and_independent_missing_host(self):
+    def test_admin_auth_and_only_local_server(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
             app=create_app({'TESTING':True,'DATABASE':str(root/'db.sqlite3'),
@@ -54,8 +54,15 @@ class OverviewTests(unittest.TestCase):
             response=client.get(url)
             self.assertEqual(response.status_code,200)
             self.assertEqual(response.headers['Cache-Control'],'no-store')
-            self.assertEqual([s['state'] for s in response.json['servers']],['unavailable','healthy'])
+            self.assertEqual([s['state'] for s in response.json['servers']],['unavailable'])
             (root/'status.json').write_text('{bad')
-            self.assertEqual(client.get(url).json['servers'][1]['state'],'healthy')
+            self.assertEqual(client.get(url).json['servers'][0]['state'],'unavailable')
+            (root/'status.json').write_text(json.dumps(snapshot(time.time())))
+            servers = client.get(url).json['servers']
+            self.assertEqual([(s['id'],s['name'],s['state']) for s in servers],[('primary','AdminVPS','healthy')])
+            with client.get('/status') as page:
+                html = page.get_data(as_text=True)
+            for retired in ('hostinger','amuru.tech','serverselect','два сервера'):
+                self.assertNotIn(retired, html.lower())
             client.post('/api/logout',json={},headers=headers)
             self.assertEqual(client.get(url).status_code,401)

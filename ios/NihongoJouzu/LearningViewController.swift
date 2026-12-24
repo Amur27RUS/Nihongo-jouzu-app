@@ -23,6 +23,18 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKUI
         UserDefaults.standard.register(defaults: [hapticsKey: true])
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .default()
+        // Allow scrolling, but disable double-tap and pinch zoom in the app.
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: """
+            (() => {
+                const style = document.createElement('style');
+                style.textContent = 'html, body, body * { touch-action: pan-x pan-y; }';
+                document.head.appendChild(style);
+            })();
+            """,
+            injectionTime: .atDocumentEnd,
+            forMainFrameOnly: true
+        ))
         configuration.userContentController.add(WeakScriptHandler(self), name: "nihongoHaptics")
         configuration.userContentController.add(WeakScriptHandler(self), name: "nihongoUI")
         if let file = Bundle.main.url(forResource: "Haptics", withExtension: "js"),
@@ -36,6 +48,7 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKUI
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(webView)
         NSLayoutConstraint.activate([
@@ -148,7 +161,10 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKUI
         return nil
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { spinner.stopAnimating() }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+        spinner.stopAnimating()
+    }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { loadFailed(error) }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { loadFailed(error) }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { reload() }
