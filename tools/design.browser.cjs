@@ -110,11 +110,7 @@ async function check(browser, width, height, colorScheme) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
     await page.click('[data-tab=profile]');
     await page.click('#profileSettings');
-    const glass = page.locator('#langList[data-lg-entered] > [data-lg-canvas]');
-    if (await glass.count()) {
-      const rect = await glass.boundingBox();
-      assert.ok(rect && rect.width > 0 && rect.height > 0, 'empty glass surface');
-    }
+    assert.equal(await page.locator('#profilePreferences canvas').count(), 0);
     await page.click('[data-lang=' + language + ']');
     await page.keyboard.press('Escape');
     await page.click('[data-tab=kanjiCatalog]');

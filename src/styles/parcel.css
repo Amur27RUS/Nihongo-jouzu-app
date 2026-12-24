@@ -303,3 +303,12 @@
     transform: rotate(10deg);
   }
 }
+
+#app:has(#profilePreferences[open], #authDialog[open]) :is(.parcel-float, .parcel-stars i),
+#app:has(#profilePreferences[open], #authDialog[open]) .parcel-scene::before {
+  animation-play-state: paused;
+}
+
+#app:has(#profilePreferences[open], #authDialog[open]) .parcel-kitten img {
+  transition: none;
+}

@@ -25,7 +25,7 @@ function bump(node) {
   void node.offsetWidth;
   node.classList.add('bump');
 }
-function bindTurntable(dialog, stage, object, { flip = false, draw, pitchLimit = 68 } = {}) {
+function bindTurntable(dialog, stage, object, { flip = false, draw, pitchLimit = 68, isCovered } = {}) {
   let yaw = 0,
     pitch = 0,
     frame,
@@ -52,6 +52,7 @@ function bindTurntable(dialog, stage, object, { flip = false, draw, pitchLimit =
       from = yaw,
       tilt = pitch;
     function tick(now) {
+      if (isCovered?.()) return paint(target, 0);
       const t = clamp((now - start) / duration, 0, 1);
       const rest = (1 - t) ** 3;
       paint(target + (from - target) * rest, tilt * rest);

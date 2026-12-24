@@ -116,11 +116,25 @@ async function guest(browser, width, height, colorScheme, reducedMotion) {
   const options = settings.getByRole('option');
   await options.first().waitFor();
   assert.equal(await options.count(), 5);
+  assert.equal(await settings.locator('canvas').count(), 0);
+  if (width === 390) {
+    const glint = await page.locator('#registerOpen').getAttribute('style');
+    await page.waitForTimeout(120);
+    assert.equal(await page.locator('#registerOpen').getAttribute('style'), glint, 'pause guest dust');
+    const moving = await panel.evaluate((n) =>
+      n
+        .getAnimations({ subtree: true })
+        .filter((a) => a.playState === 'running')
+        .map((a) => a.animationName || a.transitionProperty)
+    );
+    assert.deepEqual(moving, [], 'guest scene paused behind preferences');
+  }
   await options.last().click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('tango-drill-pref')).cur === 'l5');
   await settings.getByRole('listbox').waitFor({ state: 'hidden' });
   await settings.locator('[aria-haspopup=menu]').click();
   await page.waitForSelector('#resetBtn');
+  assert.equal(await settings.locator('canvas').count(), 0);
   for (const id of ['exportBtn', 'importBtn', 'resetBtn']) assert.ok(await page.isVisible('#' + id));
   await page.keyboard.press('Escape');
   await settings.getByRole('menu').waitFor({ state: 'hidden' });
@@ -158,6 +172,7 @@ async function guest(browser, width, height, colorScheme, reducedMotion) {
     await page.click('#smartBtn');
     await page.click('#lessonSettings');
     const sound = page.locator('#lessonSound');
+    assert.equal(await page.locator('#lessonSettingsDialog canvas').count(), 0);
     assert.equal(await sound.getAttribute('aria-checked'), 'false');
     await sound.click();
     await page.waitForSelector('#lessonSound[aria-checked=true]');

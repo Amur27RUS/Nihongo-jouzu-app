@@ -1,8 +1,8 @@
 import { $, el, action } from '../ui/dom.js';
 import { account, authVerified, progressState, storageKey } from '../core/session.js';
-import { lang, t } from '../core/locale.js';
-import { dayKey } from '../core/utils.js';
-import { xpOn, counts } from '../core/study.js';
+import { t } from '../core/locale.js';
+import { activityPanel } from './activity.js';
+import { counts } from '../core/study.js';
 import { WORDS, kanjiGroups, KANJI, TOPICS } from '../core/course.js';
 import { storage } from '../core/storage.js';
 import { dialogClose } from '../ui/dialogs.js';
@@ -16,30 +16,6 @@ function milestones() {
   const awards = awardProgress();
   renderAwards(root, awards);
   renderCoins(awards);
-}
-function activityPanel() {
-  const grid = el('div', 'activity'),
-    panel = el('section', 'panel history');
-  const format = new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'short' });
-  const date = new Date(),
-    offset = 7 * 19 + ((date.getDay() + 6) % 7);
-  date.setDate(date.getDate() - offset);
-  const caption = el('small', '');
-  for (let i = 0; i <= offset; i++) {
-    const k = dayKey(date),
-      xp = xpOn(k),
-      n = xp >= 100 ? 4 : xp >= 50 ? 3 : xp ? 2 : progressState.days[k] ? 1 : 0;
-    const label = format.format(date) + ' · ' + (xp ? xp + ' XP' : n ? t('activityLesson') : '—');
-    const cell = action('', () => (caption.textContent = label), 'day');
-    cell.title = label;
-    cell.setAttribute('aria-label', label);
-    cell.dataset.level = n;
-    grid.append(cell);
-    date.setDate(date.getDate() + 1);
-    if (i === offset) caption.textContent = label;
-  }
-  panel.append(el('b', '', t('activityWeeks')), grid, caption);
-  return panel;
 }
 function awardProgress() {
   const days = Object.keys(progressState.days).sort();
@@ -75,11 +51,12 @@ function awardProgress() {
   ];
   const badgeKey = storageKey + ':earned:' + progressState.epoch;
   const earned = new Set(storage.get(badgeKey) || []);
+  const count = earned.size;
   for (const entry of awards) {
     if (entry[2] >= entry[3]) earned.add(entry[0]);
     if (earned.has(entry[0])) entry[2] = entry[3];
   }
-  storage.set(badgeKey, [...earned]);
+  if (earned.size !== count) storage.set(badgeKey, [...earned]);
   return awards;
 }
 function awardIcon(sign, unlocked) {

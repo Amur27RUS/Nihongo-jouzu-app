@@ -31,7 +31,6 @@
   min-width: 0;
   width: 100%;
 }
-#profile .history,
 #profile .awards {
   padding: 16px;
 }
@@ -203,14 +202,8 @@
 }
 #profileCard.personal::before {
   --print-ink: var(--profile-accent);
-  background: linear-gradient(120deg, var(--print-ink), transparent 46%, var(--print-ink));
-  opacity: 0.19;
-}
-#profileCard.personal {
-  padding: 20px 14px 14px;
-}
-.personal #pStats {
-  border-radius: 18px;
+  background: linear-gradient(0deg, var(--print-ink) 8%, transparent 80%);
+  opacity: 0.16;
 }
 .finish-hero::before {
   background: radial-gradient(ellipse at center, var(--accent), transparent 72%);

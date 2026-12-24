@@ -73,24 +73,11 @@ function NativeSurfaces() {
   const scene = useGlassScene();
   useLayoutEffect(() => {
     if (!scene) return;
-    const elements = document.querySelectorAll('.glass-field, .l-top .icon-btn, #profileSettings');
+    const elements = $('studyViews').querySelectorAll('.glass-field, .l-top .icon-btn');
     const surfaces = Array.from(elements, (element) =>
       scene.addSurface(element, { radius: 'capsule', tint: 'var(--field-tint)' })
     );
-    surfaces.push(
-      scene.addSurface(document.querySelector('.preference-panel'), {
-        radius: 28,
-        floating: true,
-        tint: 'var(--panel-tint)',
-      })
-    );
-    const recapture = () => scene.invalidate();
-    const observer = new ResizeObserver(recapture);
-    observer.observe($('profileOverview'));
-    $('profile').addEventListener('toggle', recapture, true);
     return () => {
-      observer.disconnect();
-      $('profile').removeEventListener('toggle', recapture, true);
       surfaces.forEach((surface) => surface.remove());
     };
   }, [scene]);
@@ -102,28 +89,49 @@ function redraw() {
   root.render(
     h(
       GlassScene,
-      { captureRoot: $('app'), appearance: theme(), adaptive: false, specular: !motion.matches },
+      { captureRoot: $('studyViews'), appearance: theme(), adaptive: false, specular: !motion.matches },
       !solid && h(NativeSurfaces),
-      unit?.available.length > 1 && createPortal(h(UnitTabs), $('unitControls')),
-      $('profilePreferences').open &&
-        createPortal(h(PreferenceControls, { redraw }), $('preferenceControls')),
-      $('lessonSettingsDialog').open &&
-        createPortal(h(PreferenceControls, { redraw, lesson: true }), $('lessonControls'))
+      unit?.available.length > 1 && createPortal(h(UnitTabs), $('unitControls'))
     )
   );
 }
+// Keep preferences outside GlassScene. Nested controls and popups need no backdrop capture.
+function bindPreferences(dialog, container, lesson = false) {
+  const controls = createRoot(container);
+  function render() {
+    controls.render(h(PreferenceControls, { redraw: render, lesson, onThemeChange: syncTheme }));
+  }
+  function syncTheme() {
+    applyTheme();
+    if (dialog.open) render();
+    redraw();
+  }
+  dialog.addEventListener('preferencesrender', () => flushSync(render));
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && dialog.querySelector('[data-lg-menu-popup]')) controls.render(null);
+  });
+  if (!lesson) {
+    systemTheme.addEventListener('change', syncTheme);
+    // Prepare the first menu between interactions, only after visiting the profile.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const prepare = () => {
+        if (!dialog.open && !container.firstChild && !$('profile').hidden) render();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(prepare);
+      else setTimeout(prepare, 200);
+    });
+    observer.observe($('profileSettings'));
+  }
+}
+
 export function initGlass() {
   root = createRoot($('glassRoot'));
   enableTabDrag($('tabs'));
-  for (const dialog of [$('profilePreferences'), $('lessonSettingsDialog')]) {
-    dialog.addEventListener('preferencesrender', () => flushSync(redraw));
-    dialog.addEventListener('close', redraw);
-  }
-  for (const media of [systemTheme, motion, contrast])
-    media.addEventListener('change', () => {
-      applyTheme();
-      redraw();
-    });
+  bindPreferences($('profilePreferences'), $('preferenceControls'));
+  bindPreferences($('lessonSettingsDialog'), $('lessonControls'), true);
+  for (const media of [motion, contrast]) media.addEventListener('change', redraw);
   applyTheme();
   redraw();
 }

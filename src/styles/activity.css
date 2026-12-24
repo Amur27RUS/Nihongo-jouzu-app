@@ -1,0 +1,118 @@
+#profile .history {
+  --plot: color-mix(in srgb, var(--profile-tint) var(--chart-tint, 0%), var(--profile-accent));
+  padding: 16px 16px 8px;
+  gap: 8px;
+  border-radius: 22px;
+}
+.activity-heading,
+.activity-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.activity-heading b {
+  color: var(--plot);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.xp-week {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  color: var(--plot);
+  min-height: 92px;
+  margin: 4px -8px 0;
+}
+.xp-week svg {
+  position: absolute;
+  inset: 0;
+  height: 62px;
+  width: 100%;
+  pointer-events: none;
+}
+.xp-week.empty {
+  min-height: 48px;
+}
+.xp-day {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  background: none;
+  color: var(--quiet);
+  padding: 0 0 2px;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+.xp-day::before {
+  content: '';
+  position: absolute;
+  top: var(--point-y);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 7px;
+  height: 7px;
+  background: var(--surface);
+  border: 2px solid var(--plot);
+  border-radius: 50%;
+}
+.empty .xp-day:not(.studied)::before {
+  background: var(--line);
+  border-color: transparent;
+}
+.xp-day.studied::before {
+  background: var(--plot);
+}
+.xp-day[aria-pressed='true'] {
+  color: var(--plot);
+  font-weight: 850;
+}
+.xp-day[aria-pressed='true']::before {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--plot) 16%, transparent);
+}
+.activity-footer {
+  margin-bottom: -2px;
+  border-top: 1px solid color-mix(in srgb, var(--muted) 14%, transparent);
+}
+.activity-footer small {
+  color: var(--quiet);
+  font-weight: 600;
+}
+.activity-toggle {
+  background: none;
+  border: 0;
+  font-size: 13px;
+  color: var(--plot);
+  min-height: var(--tap-size);
+  padding: 0 3px 0 4px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.activity-toggle::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.8px 1.8px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.activity-toggle[aria-expanded='true']::after {
+  transform: translateY(2px) rotate(225deg);
+}
+#activityCalendar {
+  margin: 0 0 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .activity-toggle::after {
+    transition: transform var(--motion-quick) var(--motion-out);
+  }
+  .xp-day::before {
+    transition: box-shadow var(--motion-quick) ease-out;
+  }
+}

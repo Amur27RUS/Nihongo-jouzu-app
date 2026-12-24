@@ -1,5 +1,3 @@
-import { $ } from '../ui/dom.js';
-
 /* Motion adapted from https://github.com/mishanaer/joipro at 1cfbb64.
 MIT License
 
@@ -98,7 +96,7 @@ function particlesAt(time, width, height, count) {
   return particles;
 }
 
-function initProfileDust(canvas, shineTarget, count = 32) {
+export function initGuestDust(canvas, shineTarget, count, isCovered) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -131,7 +129,7 @@ function initProfileDust(canvas, shineTarget, count = 32) {
   function refresh() {
     cancelAnimationFrame(frame);
     previous = 0;
-    if (!visible || document.hidden || !width || !height) return;
+    if (!visible || document.hidden || isCovered() || !width || !height) return;
     paint(0);
     if (!motion.matches) frame = requestAnimationFrame(tick);
   }
@@ -151,6 +149,5 @@ function initProfileDust(canvas, shineTarget, count = 32) {
   }).observe(canvas);
   motion.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', refresh);
+  return refresh;
 }
-initProfileDust($('profileDust'), $('avatar'));
-initProfileDust($('guestDust'), $('registerOpen'), 70);

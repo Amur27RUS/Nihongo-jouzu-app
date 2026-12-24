@@ -9,6 +9,7 @@
     "format:check": "prettier --check src tools eslint.config.js package.json .github/workflows",
     "test": "node tools/check.js && node --test tools/*.test.js",
     "test:browser": "node tools/lessons.browser.cjs && node tools/dictionary.browser.cjs && node tools/guest.browser.cjs && node tools/kanji.browser.cjs && node tools/glass.browser.cjs && node tools/design.browser.cjs && python3 tools/test_browser.py",
+    "perf:settings": "node tools/preferences.browser.cjs",
     "perf": "node tools/performance.browser.cjs"
   },
   "devDependencies": {

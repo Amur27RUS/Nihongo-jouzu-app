@@ -1,3 +1,12 @@
+#studyViews {
+  display: none;
+}
+#studyViews:has(> .screen:not([hidden])) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
 /* Moerat draws the glass behind native labels. Keep the CSS base until its first frame. */
 #app {
   --field-tint: color-mix(in srgb, var(--surface) 44%, transparent);

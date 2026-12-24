@@ -72,8 +72,8 @@ const path = require('node:path');
       await page.waitForSelector('#profilePreferences[open] [data-lg-segmented]');
       assert.equal(await page.locator('#profilePreferences [data-lg-switch]').count(), 2);
       assert.ok(await page.locator('#profileOverview').isVisible());
-      if (!fallback)
-        await page.waitForSelector('#langList[data-lg-entered],#langList[data-lg-fallback]');
+      assert.equal(await page.locator('#profilePreferences [data-lg-canvas]').count(), 0);
+      assert.equal(await page.locator('#profile [data-lg-canvas]').count(), 0);
       async function expectSound(enabled) {
         await page.waitForFunction((checked) => {
           const control = document.querySelector('#soundBtn');
@@ -88,6 +88,19 @@ const path = require('node:path');
       await expectSound(false);
       await page.tap('label[for=soundBtn] span:nth-child(2)');
       await expectSound(true);
+      await drag('#soundBtn', 0.8, 0.2);
+      await expectSound(false);
+      await drag('#soundBtn', 0.8, 0.2);
+      await expectSound(false);
+      await drag('#soundBtn', 0.2, 0.8);
+      await expectSound(true);
+      await page.focus('#langList [aria-checked=true]');
+      await page.keyboard.press('ArrowRight');
+      await page.waitForSelector('[data-lang=en][aria-checked=true]');
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForSelector('[data-lang=ru][aria-checked=true]');
+      await drag('#langList', 0.16, 0.84, true);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'ru');
       await drag('#langList', 0.16, 0.84);
       assert.equal(await page.locator('html').getAttribute('lang'), 'ja');
       await page.waitForTimeout(250);
@@ -122,8 +135,6 @@ const path = require('node:path');
             assert.equal(await page.locator('.awards').evaluate((n) => n.open), open);
             const overflow = await page.evaluate(() => {
               const scroller = document.querySelector('#profile .scroll');
-              // Moerat canvases extend into the gutter for shadows. Check the
-              // actual scroll range and the content boxes, excluding that bleed.
               const nodes = [document.documentElement, scroller];
               const issues = nodes
                 .filter((n) => n.scrollWidth > n.clientWidth + 1)

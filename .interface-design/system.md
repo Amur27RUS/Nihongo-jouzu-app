@@ -26,10 +26,10 @@ Use the theme variables in `src/styles/base.css` and shared rules in `src/styles
 - Keep lesson content stationary when feedback appears. Leave 12 px above Check. Show feedback beside the next action in the same row and let long corrections scroll separately. Only handwriting reserves a separate row for stroke guidance. Animate progress using scale from the left. Never rely on color alone for success or error.
 - Place four 48 px tall icon buttons directly on the page background. Give only the current tab a flat pill, a filled or heavier icon and `aria-current="page"`. Localize each title and accessible name. Preview the selection while dragging and commit on release.
 - Use Moerat’s `GlassSegmented` in radio mode for language and theme (`aria-checked`) and in tabs mode for lesson sections (`aria-selected`). Use the shared `GlassSwitch` rows in profile and lesson settings. Keep the solid fallback and click targets. Avoid separate glass layers over dense text.
-- Open profile settings in a native dialog anchored near the gear. Keep the profile scroll position and restore focus on close. Use `GlassSelect` for the source lesson and `GlassMenu` for backup and reset. Mount both popups inside the dialog.
+- Open profile settings in a native dialog anchored near the gear. Keep the profile scroll position and restore focus on close. Use `GlassSelect` for the source lesson and `GlassMenu` for backup and reset. Mount both popups inside the dialog. Render settings as solid DOM controls outside `GlassScene`. Limit capture to `#studyViews`, use the flat navigation drag handler for preference segments and pause guest motion under the dialog.
 - Use `--motion-quick` (150 ms) for state changes and `--motion-enter` (250 ms) with `--motion-out` and `--motion-step` (8 px) for short entrances. Prefer opacity and transforms. In reduced motion, show the final state directly.
 
-- The guest profile fills the available viewport above the tabs. Keep the seigaiha background full bleed, the parcel hit area stationary and the auth actions reachable on short screens. Guests and signed-in learners use the same gear in the upper right to open preferences. Keep activity and achievements with the identity card. Put sync and sign-out inside settings. Decode both faces before blending Tosya’s expressions. Use the shared turntable for drag, tap and keyboard input. Respect reduced motion and suspend ambient effects when hidden.
+- The guest profile fills the available viewport above the tabs. Keep the seigaiha background full bleed, the parcel hit area stationary and the auth actions reachable on short screens. Guests and signed-in learners use the same gear in the upper right to open preferences. Keep activity and achievements with the identity card. Use static artwork behind the avatar. Show seven local calendar days and their combined XP. Build the 20-week grid only on demand. Put sync and sign-out inside settings. Decode both faces before blending Tosya’s expressions. Use the shared turntable for drag, tap and keyboard input. Respect reduced motion and suspend ambient effects when hidden.
 
 ## Verification
 
@@ -39,6 +39,7 @@ After rebuilding, run the relevant checks with Chrome and `playwright-core` avai
 | --- | --- |
 | `node tools/design.browser.cjs` | Cold load at 320, 390 and 1440 px, flashcard geometry, translations, keyboard, reduced motion and lesson progress |
 | `node tools/guest.browser.cjs` | Guest profile, spinning parcel, settings, registration and login entry |
+| `npm run perf:settings` | Settings and submenu timings, background work and canvas count |
 | `node tools/glass.browser.cjs` | Responsive layout, drag and fallback controls |
 | `node tools/kanji.browser.cjs` | Handwriting flow |
 | `node tools/lessons.browser.cjs` | Course traversal, retry and completion |

@@ -223,6 +223,28 @@ const assert = require('node:assert/strict');
       click('dialog[open] .icon-btn');
       click('[data-tab=profile]');
       ensure(one('#profileAwards .unlocked'), 'earned coin');
+      const week = all('.xp-day');
+      ensure(week.length === 7 && one('.xp-week svg'), 'seven days and XP plot');
+      const weeklyXp = Object.values(state().dev).reduce((sum, d) => sum + d.t, 0);
+      ensure(one('.activity-heading b').textContent === weeklyXp + ' XP', 'XP earned in these lessons');
+      week[2].click();
+      ensure(one('.activity-footer small').textContent === week[2].title, 'selected day XP');
+      ensure(!one('#activityCalendar .day'), 'lazy calendar');
+      click('.activity-toggle');
+      const today = one('#activityCalendar .day:last-child');
+      ensure(
+        all('#activityCalendar .day').length >= 134 && today.title === week[6].title,
+        'twenty weeks ending today'
+      );
+      today.click();
+      ensure(one('.activity-footer small').textContent === today.title, 'calendar day XP');
+      click('.activity-toggle');
+      ensure(one('#activityCalendar').hidden, 'close calendar');
+      ensure(!one('#cardSwatches button'), 'defer avatar palette');
+      click('#avatar');
+      ensure(all('#cardSwatches button').length === 12, 'open palette');
+      click('#cardSwatches button');
+      ensure(one('#avatarPalette').hidden, 'close palette');
       ensure(!one('#profileAwards .award-icon:not(.unlocked)'), 'locked medal shown');
       const center = (selector) => {
         const rect = one(selector).getBoundingClientRect();

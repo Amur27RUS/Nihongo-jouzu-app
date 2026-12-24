@@ -27,7 +27,6 @@ import { localizeWords, applyStatic } from './core/locale.js';
 import './screens/practice.js';
 import './lesson/navigation.js';
 import { initGlass } from './glass.js';
-import './profile/dust.js';
 
 configureViews({
   lesson: renderQuestion,

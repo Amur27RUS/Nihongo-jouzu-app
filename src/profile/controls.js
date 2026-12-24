@@ -20,7 +20,8 @@ import { PREF, setPreference } from '../core/storage.js';
 import { syncState } from '../core/sync.js';
 import { renderSync } from './sync-status.js';
 import { chooseBackup, downloadBackup, confirmReset } from './backup.js';
-import { theme, applyTheme } from '../ui/theme.js';
+import { enableTabDrag, enableSwitchDrag } from '../ui/tab-drag.js';
+import { theme } from '../ui/theme.js';
 import { refresh } from '../ui/router.js';
 import { $, el } from '../ui/dom.js';
 import { bottomPanel } from '../ui/dialogs.js';
@@ -61,6 +62,7 @@ function switchRow(name, id, update) {
     h('span', null, t(name)),
     h(GlassSwitch, {
       id,
+      ref: enableSwitchDrag,
       'aria-label': t(name),
       checked: PREF[name] !== false,
       tint: 'var(--accent)',
@@ -82,6 +84,7 @@ function languages(update) {
     {
       id: 'langList',
       kind: 'radio',
+      ref: enableTabDrag,
       value: lang(),
       'aria-label': t('language'),
       labelsInGlass: false,
@@ -98,6 +101,7 @@ function themes(update) {
     {
       id: 'themeList',
       kind: 'radio',
+      ref: enableTabDrag,
       value: theme(),
       'aria-label': t('appearance'),
       labelsInGlass: false,
@@ -179,7 +183,7 @@ function progressActions() {
     )
   );
 }
-export function PreferenceControls({ lesson = false, redraw }) {
+export function PreferenceControls({ lesson = false, redraw, onThemeChange }) {
   function update(key, value) {
     if (PREF[key] === value) return;
     setPreference(key, value);
@@ -188,8 +192,9 @@ export function PreferenceControls({ lesson = false, redraw }) {
       applyStatic();
       renderSync(syncState);
       refresh();
+      return;
     }
-    if (key === 'theme') applyTheme();
+    if (key === 'theme') return onThemeChange();
     redraw();
   }
   if (lesson) return h('div', { className: 'pref-group' }, switches(true, update));

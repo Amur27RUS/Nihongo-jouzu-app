@@ -23,8 +23,8 @@ dialogHeader($('kanjiIntro'), $('introHeading'), 'introClose');
 dialogHeader($('lessonSettingsDialog'), $('lessonSettingsTitle'));
 
 function openPreferences(dialog) {
-  dialog.showModal();
   dialog.dispatchEvent(new Event('preferencesrender'));
+  dialog.showModal();
 }
 
 function bottomPanel(title) {

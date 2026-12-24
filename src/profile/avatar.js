@@ -36,6 +36,7 @@ function renderAvatar() {
       $('profile').style.setProperty('--profile-accent', accent);
       $('profile').style.setProperty('--profile-tint', background);
     }
+    if ($('avatarPalette').hidden) continue;
     const choices = $(container);
     choices.replaceChildren();
     for (const [name, [background]] of Object.entries(avatarColors)) {
@@ -49,8 +50,8 @@ function renderAvatar() {
       button.append(swatch);
       button.onclick = () => {
         storage.set(key, name);
-        renderAvatar();
         closeAvatarPalette();
+        renderAvatar();
         $('avatar').focus();
       };
       choices.append(button);
@@ -61,6 +62,7 @@ $('avatar').onclick = () => {
   const open = $('avatarPalette').hidden;
   $('avatarPalette').hidden = !open;
   $('avatar').setAttribute('aria-expanded', String(open));
+  if (open) renderAvatar();
   if (open) $('cardSwatches').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 };
 document.addEventListener('pointerdown', (e) => {

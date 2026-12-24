@@ -12,7 +12,7 @@ A mobile-friendly app for drilling Japanese vocabulary and grammar from **Genki 
 - **Spaced repetition**: 1 → 3 → 7 → 14 → 30 → 60 days.
 - **Grammar**: tap-through notes and exercises covering fill-in-the-blank questions, word order, verb and adjective conjugation, and 〜ましょう / 〜ませんか.
 - **Dictionary** with search, lesson filters, and a “Show kanji” toggle.
-- **Profile**: streak, total XP, a 20-week activity grid, achievements, and Russian, English, or Japanese interface language.
+- **Profile**: streak, total XP, a selectable seven-day XP chart, an expandable 20-week calendar, achievements, and Russian, English, or Japanese interface language.
 - **Accounts**: registration and sign-in with a username and a permanent secret code, with sign-out available in the profile. Each account has separate progress stored in SQLite and synced across devices.
 - Light and dark themes.
 - **Progress backups**: export and restore JSON under Profile → Settings → Manage progress.
@@ -57,6 +57,7 @@ src/ui/                     Shared dialogs, buttons, progress indicators, sound 
 src/glass.js                Shared Moerat scene, native surfaces and lesson tabs
 src/styles/main.css         CSS entry point with explicit import order
 src/profile/controls.js     Shared preferences, lesson picker and progress menu
+src/profile/activity.js     Seven-day XP chart and on-demand calendar
 src/vendor/moerat.md        Liquid Glass components, build and fallback behavior
 server/app.py               Flask backend: accounts, sessions, SQLite, progress and admin APIs
 server/monitor.html         VPS dashboard and user administration
@@ -98,6 +99,7 @@ Keep course data and the v2 backup format stable. The page loads the data tables
 - `lesson/plan.js` chooses questions. `lesson/scoring.js` updates the supplied lesson and progress without rendering. `lesson/feedback.js` and `lesson/results.js` present the outcome.
 - `core/session.js` owns the current account and progress. Persist changes with `save()` so the dictionary cache is invalidated and sync is scheduled. A reset or restore starts a new epoch and invalidates earlier lessons.
 - `core/sync.js` merges server revisions and other tabs. One tab can reuse the device XP counter while it holds a Web Lock. Concurrent tabs and browsers without locks use separate counters. The merge takes the maximum per writer, preserving totals on retries.
+- `npm run perf:settings -- path/to/previous.html index.html` compares three cycles of opening settings, the lesson picker and the progress menu with 4× CPU slowdown in a mobile Chrome viewport. The script records main-thread time, layout counts, canvas counts and time from a scripted click to two animation frames. It uses a test account and intercepts all requests. Repeat measurements on the same machine and verify responsiveness on a phone.
 - `npm run perf` measures synchronous handler and layout time in local Chrome after warmup. To compare builds on the same machine, run `npm run perf -- path/to/previous.html index.html`. This does not measure paint time or real-device frame rates.
 
 ## ➕ Adding vocabulary

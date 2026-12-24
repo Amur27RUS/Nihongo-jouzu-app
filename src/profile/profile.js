@@ -15,12 +15,20 @@ function renderProfile(reset = false) {
     stats = $('pStats');
   stats.replaceChildren();
   const xpValue = el('b', '', xp);
-  for (const [label, value] of [
-    [t('statStreak'), el('b', '', t('days', streak()))],
-    [t('totalXp'), xpValue],
+  for (const [label, value, icon] of [
+    [t('statStreak'), el('b', '', t('days', streak())), '#hStreak svg'],
+    [t('totalXp'), xpValue, '.chips .xp svg'],
   ]) {
     const stat = el('div', 'stat');
-    stat.append(value, el('span', '', label));
+    const glyph = document.querySelector(icon).cloneNode(true);
+    const gradient = glyph.querySelector('#ember');
+    if (gradient) {
+      gradient.id = 'profileEmber';
+      glyph.querySelector('[fill="url(#ember)"]').setAttribute('fill', 'url(#profileEmber)');
+    }
+    const number = el('div', 'stat-value');
+    number.append(glyph, value);
+    stat.append(number, el('span', '', label));
     stats.append(stat);
   }
   countUp(xpValue, profSeen ?? xp, xp, 600);

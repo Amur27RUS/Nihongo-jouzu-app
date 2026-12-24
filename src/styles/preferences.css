@@ -8,15 +8,14 @@
   --lg-segmented-padding: 4px;
   --lg-segment-selected-color: var(--ink);
   --lg-focus-ring: 2px solid var(--accent);
-  --lg-switch-width: 54px;
-  --lg-switch-thumb-width: 30px;
+  --lg-switch-width: 50px;
+  --lg-switch-thumb-width: 26px;
   --lg-switch-height: 30px;
   --lg-switch-off: color-mix(in srgb, var(--muted) 55%, var(--card));
   --lg-select-height: 44px;
   --lg-select-width: auto;
   --lg-select-row: 46px;
   --lg-menu-font: 650 15px/1.35 var(--font-ui);
-  --panel-tint: color-mix(in srgb, var(--card) 72%, transparent);
 }
 #app [data-lg-segmented] {
   display: flex;
@@ -40,19 +39,57 @@
 #app.solid-controls [data-lg-segmented] {
   background: color-mix(in srgb, var(--muted) 14%, var(--card));
 }
-#app
-  :is([data-lg-segmented]:not([data-lg-entered]), [data-lg-segmented][data-lg-fallback])
-  [data-selected],
-#app.solid-controls [data-lg-segmented] [data-selected] {
+#unitTabs:not([data-lg-entered]) [data-selected],
+#unitTabs[data-lg-fallback] [data-selected],
+.solid-controls #unitTabs [data-selected] {
   background: var(--card);
   box-shadow: 0 2px 6px #10132a16;
+}
+#profilePreferences [data-lg-segmented] {
+  position: relative;
+  isolation: isolate;
+  --options: 2;
+  --selected: 0;
+  background: var(--surface);
+}
+#profilePreferences #langList {
+  --options: 3;
+}
+#profilePreferences [data-lg-segmented]:has(button:nth-child(2)[data-selected]) {
+  --selected: 1;
+}
+#profilePreferences [data-lg-segmented]:has(button:nth-child(3)[data-selected]) {
+  --selected: 2;
+}
+#profilePreferences [data-lg-segmented]::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--options));
+  background: var(--card);
+  border-radius: 999px;
+  box-shadow: 0 1px 4px #1013291c;
+  transform: translateX(calc(var(--tab-preview, var(--selected)) * 100%));
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #profilePreferences [data-lg-segmented]::before {
+    transition: transform var(--motion-quick) var(--motion-out);
+  }
 }
 #unitTabs {
   position: relative;
 }
-/* The renderer sets an inline offset when available. Without it, follow the accessible state. */
-#app [data-lg-switch][aria-checked='true'] [data-lg-switch-thumb] {
-  translate: calc(var(--lg-switch-width) - var(--lg-switch-thumb-width) - 4px) 0;
+.pref-row [data-lg-switch] {
+  --travel: calc(var(--lg-switch-width) - var(--lg-switch-thumb-width) - 4px);
+  --offset: 0px;
+}
+.pref-row [data-lg-switch][aria-checked='true'] {
+  --offset: var(--travel);
+}
+.pref-row [data-lg-switch-thumb] {
+  translate: clamp(0px, var(--offset) + var(--swipe, 0px), var(--travel)) 0;
 }
 #profilePreferences {
   --edge: max(12px, env(safe-area-inset-top, 0px));
@@ -81,10 +118,6 @@
   max-height: var(--space);
   background: var(--bg);
   box-shadow: 0 14px 54px #10112938;
-}
-.preference-panel[data-lg-entered]:not([data-lg-fallback]) {
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  box-shadow: none;
 }
 .preference-panel .compact-dialog-heading {
   margin: 10px 12px 6px 22px;
@@ -159,7 +192,15 @@
 }
 #profilePreferences [data-lg-menu-popup] {
   --lg-menu-row: 46px;
+  background: var(--card);
+  box-shadow:
+    0 12px 32px #10132933,
+    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: 22px;
   color: var(--ink);
+}
+#profilePreferences [data-lg-menu-clip] {
+  background: var(--card);
 }
 #authLogout {
   display: block;
@@ -217,9 +258,15 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .pref-row [data-lg-switch-thumb] {
+    transition: translate var(--motion-quick) var(--motion-out);
+  }
+  .pref-row [data-lg-switch-track] {
+    transition-duration: var(--motion-quick);
+  }
   #profilePreferences[open] .preference-panel {
     transform-origin: top right;
-    animation: settings-in var(--motion-enter) var(--motion-out);
+    animation: settings-in var(--motion-quick) var(--motion-out);
   }
   @keyframes settings-in {
     from {

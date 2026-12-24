@@ -131,7 +131,19 @@ img { max-width: 100%; }
   <div class="scroll" id="profileContent">
     <div class="h-body gut" id="profileOverview" hidden>
       <div id="profileCard">
-        <canvas id="profileDust" aria-hidden="true"></canvas>
+        <svg class="profile-landscape" viewBox="0 0 360 114" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="298" cy="43" r="24" fill="#ff906f" opacity=".8"/>
+          <path fill="currentColor" opacity=".38" d="M176 93Q232 78 261 41L278 40Q304 69 360 86V114H176Z"/>
+          <path fill="currentColor" opacity=".32" d="M278 40Q304 69 360 86V98L300 78 278 60 286 73 270 57Z"/>
+          <path fill="#fff" opacity=".92" d="M245 58 261 41 278 40 295 56 280 51 281 57 272 50 267 55 265 50 253 59 255 53Z"/>
+          <path fill="currentColor" opacity=".35" d="M0 50Q28 52 73 77T174 99L225 93Q277 88 311 76T360 65V114H0Z"/>
+          <path fill="currentColor" opacity=".46" d="M0 79Q42 67 90 89T205 107Q311 100 360 77V114H0Z"/>
+          <g fill="currentColor" opacity=".85">
+            <path d="M29 40Q54 44 79 40L77 44Q53 48 31 44ZM33 50H75V53H33ZM40 45H44L42 78H37ZM64 45H68L71 81H66ZM52 45H56V52H52Z"/>
+            <path d="M86 34q5-1 8 2 3-5 10-5-7 2-9 8-4-4-9-5M101 22q4-1 7 1 3-4 8-3-5 1-7 6-4-3-8-4"/>
+          </g>
+          <path stroke="white" opacity=".5" stroke-width="2.6" stroke-linecap="round" d="M22 28h36M47 22h23M301 45h37M324 39h21"/>
+        </svg>
         <div class="profile-identity" id="identity" hidden>
           <div class="avatar-anchor">
             <button id="avatar" type="button" aria-controls="avatarPalette" aria-expanded="false" data-t-aria="profileColors"><img src="BUILD:AVATAR" width="80" height="80" alt=""></button>
@@ -203,6 +215,7 @@ img { max-width: 100%; }
   <div class="scroll"><div class="u-body gut" id="kanjiGroups"></div></div>
 </section>
 <!-- ONE LESSON -->
+<div id="studyViews">
 <section class="screen" id="unit" hidden>
   <div class="u-top gut">
     <button class="icon-btn" id="uBack" type="button" data-t-aria="toLessons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -300,6 +313,8 @@ THE SOFTWARE.
     </div>
   </footer>
 </section>
+
+</div>
 
 <dialog class="auth-dialog compact-dialog" id="kanjiIntro" aria-labelledby="introHeading">
   <h2 id="introHeading"></h2>
