@@ -103,6 +103,7 @@ const guest = {
     assert.ok(await page.isVisible('#milestones'));
     assert.ok(await page.isVisible('#profileCard'));
     await page.keyboard.press('Escape');
+    await page.locator('#profilePreferences').waitFor({ state: 'hidden' });
     assert.ok(await page.isVisible('#profileCard'));
     assert.ok(await page.isVisible('#milestones .awards'));
     assert.equal(await page.evaluate(() => document.activeElement.id), 'profileSettings');

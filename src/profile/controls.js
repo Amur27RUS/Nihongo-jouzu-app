@@ -124,7 +124,14 @@ function lessonPicker(update) {
       h(GlassSelectTrigger, { 'aria-label': t('curTitle'), title: t('curNote') }),
       h(
         GlassSelectPopup,
-        { container: $('profilePreferences'), width: 244, radius: 22, align: 'end', maxHeight: 340 },
+        {
+          container: $('profilePreferences'),
+          width: 244,
+          radius: 22,
+          align: 'end',
+          maxHeight: 340,
+          alignItemWithTrigger: false,
+        },
         COURSE.map((lesson) =>
           h(
             GlassSelectOption,
@@ -174,7 +181,15 @@ function progressActions() {
       ),
       h(
         GlassMenuPopup,
-        { container: $('profilePreferences'), width: 268, radius: 22, align: 'end', side: 'top' },
+        {
+          container: $('profilePreferences'),
+          width: 268,
+          radius: 22,
+          align: 'end',
+          side: 'top',
+          keepTrigger: true,
+          offset: 6,
+        },
         h(GlassMenuItem, { id: 'exportBtn', onSelect: downloadBackup }, t('backupExport')),
         h(GlassMenuItem, { id: 'importBtn', onSelect: chooseBackup }, t('backupImport')),
         h(GlassMenuSeparator),

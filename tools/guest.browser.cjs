@@ -104,15 +104,58 @@ async function guest(browser, width, height, colorScheme, reducedMotion) {
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), id);
   }
-  await page.click('#profileSettings');
+  const earlySelection = width === 1440;
+  if (earlySelection) {
+    await page.evaluate(() => {
+      document.getElementById('profileSettings').click();
+      const entry = document.querySelector('.preference-panel').getAnimations()[0];
+      entry.currentTime = 90;
+      document.querySelector('#profilePreferences [data-lg-select-trigger]').click();
+    });
+  } else await page.click('#profileSettings');
   assert.ok(await panel.isVisible());
   const settings = page.locator('#profilePreferences');
   assert.ok(await settings.evaluate((el) => el.matches(':modal')));
   for (const key of ['themeList', 'kanjiBtn', 'soundBtn', 'langList', 'reviewHelp'])
     assert.ok(await page.isVisible('#' + key), key);
   assert.ok(await page.isHidden('#authLogout'));
+  if (reducedMotion === 'reduce') {
+    assert.equal(
+      await settings.locator('.preference-panel').evaluate((el) => el.getAnimations().length),
+      0
+    );
+  }
+  async function checkPopupExit(role) {
+    const separated = await settings.evaluate(async (dialog, role) => {
+      const popup = dialog.querySelector('[role=' + role + ']');
+      if (!popup) return false;
+      const content = popup.querySelector('[data-lg-menu-content]');
+      const clip = popup.querySelector('[data-lg-menu-clip]');
+      const style = getComputedStyle(popup);
+      const start = performance.now();
+      while (popup.isConnected && style.visibility !== 'hidden' && performance.now() - start < 500) {
+        if (
+          +style.opacity > 0 &&
+          (getComputedStyle(content).opacity !== '1' || getComputedStyle(clip).clipPath !== 'none')
+        )
+          return true;
+        await new Promise(requestAnimationFrame);
+      }
+      return false;
+    }, role);
+    assert.ok(!separated, role + ' text and surface leave together');
+    await settings.getByRole(role).waitFor({ state: 'hidden' });
+  }
+  if (width === 390) {
+    const theme = () => page.locator('html').getAttribute('data-theme');
+    assert.equal(await theme(), colorScheme);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.waitForSelector('html[data-theme=light]');
+    await page.click('[data-choice=dark]');
+    assert.equal(await theme(), 'dark');
+  }
   const source = settings.locator('[data-lg-select-trigger]');
-  await source.click();
+  if (!earlySelection) await source.click();
   const options = settings.getByRole('option');
   await options.first().waitFor();
   assert.equal(await options.count(), 5);
@@ -129,17 +172,34 @@ async function guest(browser, width, height, colorScheme, reducedMotion) {
     );
     assert.deepEqual(moving, [], 'guest scene paused behind preferences');
   }
+  const listTop = await settings.getByRole('listbox').evaluate((el) => el.offsetTop);
+  if (earlySelection) {
+    const bottom = await source.evaluate((el) => el.getBoundingClientRect().bottom);
+    assert.ok(listTop >= bottom && listTop - bottom < 10, 'list opens below the settled button');
+  }
   await options.last().click();
+  const exitTop = await settings.evaluate((el) => el.querySelector('[role=listbox]')?.offsetTop);
+  if (exitTop !== undefined) assert.equal(exitTop, listTop, 'select stays anchored on choice');
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('tango-drill-pref')).cur === 'l5');
-  await settings.getByRole('listbox').waitFor({ state: 'hidden' });
+  await checkPopupExit('listbox');
   await settings.locator('[aria-haspopup=menu]').click();
   await page.waitForSelector('#resetBtn');
   assert.equal(await settings.locator('canvas').count(), 0);
   for (const id of ['exportBtn', 'importBtn', 'resetBtn']) assert.ok(await page.isVisible('#' + id));
   await page.keyboard.press('Escape');
-  await settings.getByRole('menu').waitFor({ state: 'hidden' });
+  await checkPopupExit('menu');
   assert.ok(await settings.isVisible());
   if (width === 390) {
+    await source.click();
+    await settings.getByRole('listbox').waitFor();
+    await page.touchscreen.tap(width - 16, height - 24);
+    await settings.getByRole('listbox').waitFor({ state: 'hidden' });
+    assert.equal(
+      await settings.getAttribute('data-closing'),
+      null,
+      'first outside tap closes only the submenu'
+    );
+    assert.ok(await settings.isVisible());
     const actions = settings.locator('[aria-haspopup=menu]');
     await actions.click();
     await page.click('#resetBtn');
@@ -160,6 +220,7 @@ async function guest(browser, width, height, colorScheme, reducedMotion) {
   await page.click('#soundBtn');
   assert.equal(await page.getAttribute('#soundBtn', 'aria-checked'), 'false');
   await page.click('#closeProfileSettings');
+  await settings.waitFor({ state: 'hidden' });
   assert.equal(await page.textContent('#authOpen'), 'ログイン');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'profileSettings');
   await page.click('#profileSettings');

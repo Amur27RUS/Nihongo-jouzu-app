@@ -3,12 +3,13 @@ import { PREF } from '../core/storage.js';
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const root = document.documentElement;
-  if (PREF.theme === 'light' || PREF.theme === 'dark') root.dataset.theme = PREF.theme;
+  root.dataset.theme = theme();
   document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root)
     .getPropertyValue('--bg')
     .trim();
 }
 function theme() {
-  return document.documentElement.dataset.theme || (systemTheme.matches ? 'dark' : 'light');
+  if (PREF.theme === 'light' || PREF.theme === 'dark') return PREF.theme;
+  return systemTheme.matches ? 'dark' : 'light';
 }
 export { theme, applyTheme, systemTheme };

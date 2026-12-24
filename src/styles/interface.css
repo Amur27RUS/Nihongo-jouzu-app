@@ -38,7 +38,8 @@
   min-width: 0;
 }
 #avatarPalette {
-  width: min(264px, calc(100vw - 56px));
+  box-sizing: border-box;
+  width: min(288px, calc(100vw - 32px));
 }
 #avatarPalette fieldset {
   min-width: 0;

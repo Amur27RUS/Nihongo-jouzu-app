@@ -1,16 +1,16 @@
 import { el, action, $ } from './dom.js';
 import { t } from '../core/locale.js';
 
-function dialogHeader(dialog, heading, closeId, container = dialog) {
+function dialogHeader(dialog, heading, closeId, container = dialog, onDismiss) {
   const top = el('header', 'compact-dialog-heading');
-  const close = dialogClose(dialog, closeId);
+  const close = dialogClose(dialog, closeId, onDismiss);
   if (heading.id) dialog.setAttribute('aria-labelledby', heading.id);
   else dialog.setAttribute('aria-label', heading.textContent);
   top.append(heading, close);
   container.prepend(top);
 }
-function dialogClose(dialog, closeId) {
-  const close = action('', () => dialog.close(), 'icon-btn');
+function dialogClose(dialog, closeId, onDismiss = () => dialog.close()) {
+  const close = action('', onDismiss, 'icon-btn');
   if (closeId) close.id = closeId;
   close.dataset.tAria = 'authClose';
   close.setAttribute('aria-label', t('authClose'));

@@ -428,9 +428,6 @@ dialog,
   .q > .opts .opt[aria-pressed='true']:not(.bad, .ok)::after {
     animation: dot-in 0.22s var(--ease-out);
   }
-  #profilePreferences {
-    animation: option-in 0.22s var(--ease-out);
-  }
   .l-foot.bad .msg {
     animation: reward-rise 0.22s var(--ease-out);
   }

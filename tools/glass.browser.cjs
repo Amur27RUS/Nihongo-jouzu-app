@@ -68,6 +68,17 @@ const path = require('node:path');
       await drag('#tabs', 0.125, 0.875);
       await page.waitForSelector('#profile');
       await page.waitForTimeout(250); // finish tab entry
+      await page.tap('#avatar');
+      const reachable = await page.locator('#avatarPalette button').evaluateAll(
+        (buttons) =>
+          buttons.filter((button) => {
+            const { x, y, width, height } = button.getBoundingClientRect();
+            return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+          }).length
+      );
+      assert.equal(reachable, 24, 'all avatar and cover colors are above the activity chart');
+      await page.tap('#avatarSwatches button:last-child');
+      assert.ok(await page.isHidden('#avatarPalette'));
       await page.tap('#profileSettings');
       await page.waitForSelector('#profilePreferences[open] [data-lg-segmented]');
       assert.equal(await page.locator('#profilePreferences [data-lg-switch]').count(), 2);
