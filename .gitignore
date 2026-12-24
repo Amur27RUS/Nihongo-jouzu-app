@@ -6,3 +6,12 @@ instance/
 data/
 backups/
 monitor/
+
+# Local Xcode state and build output
+ios/**/xcuserdata/
+ios/**/DerivedData/
+ios/build/
+*.ipa
+*.xcarchive/
+
+node_modules/

@@ -1,0 +1,485 @@
+/* ---------- Lesson ---------- */
+.l-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 14px 6px;
+}
+.icon-btn {
+  border: none;
+  background: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 12px;
+  flex: none;
+}
+.icon-btn svg {
+  width: 24px;
+  height: 24px;
+}
+.prog {
+  flex: 1;
+  height: 16px;
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: var(--good);
+  border-radius: 8px;
+  transition: transform var(--motion-quick) var(--motion-out);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.1);
+}
+
+.prog i.on-fire {
+  background: linear-gradient(110deg, #ed5327 8%, #ff982b 37%, #ffdb67 50%, #ff982b 63%, #ed5327 92%);
+  background-size: 200% 100%;
+  box-shadow: inset 0 -3px 0 rgb(175 56 13 / 16%);
+  animation: progress-embers 1.4s ease-in-out infinite alternate;
+}
+@keyframes progress-embers {
+  to {
+    background-position: 100% 0;
+  }
+}
+.hearts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--bad);
+  font-weight: 800;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.hearts svg {
+  width: 24px;
+  height: 24px;
+}
+.hearts.hit {
+  animation: thump 0.4s;
+}
+@keyframes thump {
+  40% {
+    transform: scale(1.35);
+  }
+}
+.l-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.combo {
+  text-align: right;
+  font-weight: 700;
+  color: var(--gold);
+}
+.l-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding-block: 6px 8px;
+}
+.q {
+  --question-gap: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--question-gap);
+  flex: 1 0 auto;
+}
+/* Equal auto margins center the whole prompt above the answer controls. */
+.q-kind {
+  margin: auto 0 0;
+  padding-top: var(--question-gap);
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.q > .sub {
+  text-align: center;
+}
+.q > .kanji-pad {
+  margin-bottom: auto;
+}
+.q-kind .again {
+  font-weight: 800;
+  display: block;
+  font-size: 13px;
+  color: var(--bad);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+}
+.prompt-main {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.prompt .big {
+  font-family: var(--font-jp);
+  font-weight: 800;
+  font-size: clamp(38px, 11vw, 54px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.prompt .big.sent {
+  font-size: clamp(24px, 6.8vw, 32px);
+  line-height: 1.4;
+  font-weight: 700;
+}
+.tile.w {
+  font-size: 18px;
+  padding: 10px 12px;
+}
+.prompt .ru {
+  font-weight: 800;
+  font-size: clamp(26px, 7.5vw, 34px);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.prompt .sub {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 15px;
+}
+.lvl {
+  order: 9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-top: 4px;
+}
+.say {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent-edge);
+  --edge: var(--accent-edge);
+}
+.say svg {
+  width: 26px;
+  height: 26px;
+}
+/* answers sit at the bottom of the screen, within reach of the thumb */
+.q > :is(.opts, .match, .line, .kana-answer, .intro-n) {
+  margin-top: auto;
+}
+.opts {
+  display: grid;
+  gap: 10px;
+}
+.opts.two {
+  grid-template-columns: 1fr 1fr;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 17px;
+  min-height: 60px;
+  min-width: 0;
+}
+.opt .n {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.opt .t {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.opt .t.jp {
+  font-size: 22px;
+  font-weight: 700;
+}
+.opt[aria-pressed='true'],
+.pair[aria-pressed='true'] {
+  background: var(--sel-bg);
+  border-color: var(--accent);
+  --edge: var(--accent);
+  color: var(--accent);
+}
+.opt.ok,
+.pair.ok {
+  background: var(--good-bg);
+  border-color: var(--good);
+  --edge: var(--good);
+  color: var(--good);
+}
+.opt.bad,
+.pair.bad {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+  --edge: var(--bad);
+  color: var(--bad);
+  animation: shake 0.35s;
+}
+.pair.ok {
+  opacity: 0.5;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+.match {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.match > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.pair {
+  min-height: 62px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+}
+.pair.jp {
+  font-size: 20px;
+}
+.line {
+  min-height: 64px;
+  border-bottom: 2px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-content: flex-end;
+  padding-bottom: 10px;
+}
+.bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.tile {
+  font-family: var(--font-jp);
+  font-size: 24px;
+  font-weight: 700;
+  padding: 8px 14px;
+  min-width: 50px;
+}
+.tile.ghost {
+  visibility: hidden;
+}
+/* new-word card */
+.intro {
+  border: 2px solid var(--accent);
+  border-radius: 24px;
+  background: var(--card);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  position: relative;
+}
+.intro .kanji {
+  font-family: var(--font-jp);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.intro .kana {
+  font-family: var(--font-jp);
+  font-size: clamp(40px, 12vw, 58px);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.intro .romaji {
+  color: var(--muted);
+  font-weight: 600;
+}
+.intro .tr {
+  font-size: 26px;
+  font-weight: 800;
+  text-wrap: balance;
+  padding-top: 8px;
+}
+.intro .note {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.intro .note.exn {
+  color: var(--bad);
+}
+.intro .say {
+  margin-top: 8px;
+}
+.intro .ex {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 14px;
+  padding: 2px 6px;
+}
+.intro-n {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.l-foot {
+  --answer-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.l-foot.ok::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    var(--good-bg) 36%,
+    color-mix(in srgb, var(--good-bg) 62%, var(--card))
+  );
+  animation: answer-bloom 340ms var(--answer-ease) both;
+}
+@keyframes answer-bloom {
+  from {
+    clip-path: ellipse(12% 12% at 50% 72%);
+  }
+  to {
+    clip-path: ellipse(90% 140% at 50% 72%);
+  }
+}
+#lesson:has(.l-foot.ok) .opt.ok {
+  animation: answer-settle 230ms ease-out;
+}
+@keyframes answer-settle {
+  30% {
+    transform: scale(0.982);
+  }
+  70% {
+    transform: scale(1.008);
+  }
+}
+@keyframes reward-rise {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-foot.ok::before {
+    animation: none;
+  }
+}
+.l-foot.bad {
+  background: var(--bad-bg);
+}
+.l-foot-in {
+  position: relative;
+  display: flex;
+}
+.l-feedback {
+  display: none;
+  align-items: flex-start;
+  gap: 12px;
+}
+.l-foot:is(.ok, .bad, .writing) .l-feedback {
+  display: flex;
+}
+.msg:empty {
+  display: none;
+}
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.msg b {
+  font-size: 21px;
+  font-weight: 800;
+}
+.l-foot.ok .msg b {
+  animation: reward-rise 200ms var(--answer-ease) both;
+}
+.l-foot.ok .msg > span {
+  animation: reward-rise 220ms var(--answer-ease) 55ms both;
+}
+.l-foot.ok .msg b {
+  color: var(--good);
+}
+.l-foot.bad .msg b {
+  color: var(--bad);
+}
+.msg span {
+  font-size: 15px;
+  font-weight: 500;
+}
+.msg .jp {
+  font-size: 18px;
+  font-weight: 700;
+}
+.l-foot.ok .btn-main {
+  background: var(--good);
+  border-color: var(--good-edge);
+  --edge: var(--good-edge);
+  color: var(--accent-ink);
+}
+.l-foot.bad .btn-main {
+  background: var(--bad);
+  border-color: var(--bad-edge);
+  --edge: var(--bad-edge);
+  color: var(--accent-ink);
+}

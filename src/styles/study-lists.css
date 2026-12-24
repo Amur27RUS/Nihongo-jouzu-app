@@ -1,0 +1,219 @@
+/* Navigation and study lists */
+.logo,
+.d-top h1,
+.u-top h1,
+.finish-hero h2,
+.compact-dialog-heading h2 {
+  letter-spacing: -0.45px;
+  line-height: 1.2;
+}
+.logo {
+  font-size: clamp(19px, 6.1vw, 25px);
+  color: var(--ink);
+}
+.chips {
+  gap: 4px;
+  flex-shrink: 0;
+}
+.chip {
+  font-size: 14px;
+  padding: 6px;
+  gap: 3px;
+  background: transparent;
+}
+.chip.xp {
+  color: color-mix(in srgb, var(--gold) 53%, var(--ink));
+}
+.chip.fire:not(.off) {
+  color: color-mix(in srgb, var(--fire) 56%, var(--ink));
+}
+.chip svg {
+  width: 21px;
+  height: 21px;
+}
+#hStreak svg {
+  width: 23px;
+  height: 25px;
+}
+#hStreak.off svg {
+  filter: grayscale(0.85);
+  opacity: 0.73;
+}
+#hStreak:not(.off) svg {
+  filter: drop-shadow(0 2px 3px #fb81492e);
+}
+#hXp {
+  font-variant-numeric: tabular-nums;
+}
+.d-top,
+.h-top {
+  padding-block: 16px 10px;
+}
+.d-top h1 {
+  font-size: 25px;
+}
+.sec,
+.d-group {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--quiet);
+  margin: 10px 2px 0;
+}
+#lessons {
+  gap: 6px;
+}
+#lessons .topic {
+  padding: 12px;
+  gap: 12px;
+}
+#lessons .current {
+  background: linear-gradient(115deg, var(--soft), var(--paper));
+  border-radius: 20px;
+}
+#lessons .glyph {
+  background: var(--surface);
+  color: var(--quiet);
+  border-radius: 16px;
+}
+#lessons .current .glyph {
+  background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #a061fb));
+  color: var(--accent-ink);
+  box-shadow:
+    var(--glint),
+    0 4px 10px #4835bb21;
+}
+#lessons .bar {
+  height: 5px;
+}
+#lessons .bar i:not(.part) {
+  background: var(--accent);
+}
+#lessons .meta,
+.d-row .k small,
+.history small,
+.lesson-source small,
+.intro-n {
+  color: var(--quiet);
+  line-height: 1.4;
+}
+.topic .nm {
+  line-height: 1.25;
+}
+.topic .tx {
+  gap: 5px;
+}
+.kanji-group h2 {
+  font-size: 18px;
+  letter-spacing: -0.2px;
+}
+.kanji-group-head {
+  align-items: center;
+  margin-bottom: 12px;
+}
+.kanji-group-head p {
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.kanji-group {
+  margin-bottom: 28px;
+}
+.kanji-tile {
+  position: relative;
+  background: linear-gradient(150deg, var(--paper), var(--surface));
+  border-radius: var(--tile-radius);
+  gap: 10px;
+  box-shadow: inset 0 -1px 0 #6060aa12;
+  scroll-margin-block: 8px;
+}
+.kanji-tile .kanji-progress {
+  width: min(42px, 100%);
+}
+.kanji-tile[data-state='learning'] {
+  background: var(--soft);
+}
+.kanji-tile[data-state='mastered'] {
+  background: var(--good-bg);
+}
+.kanji-tile[data-state='mastered'] .done {
+  background: color-mix(in srgb, var(--good) 70%, var(--ink));
+}
+.kanji-tile[data-state='mastered']::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 4px;
+  border: solid color-mix(in srgb, var(--good) 55%, var(--ink));
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+.kanji-tile:focus-visible,
+#flashcard:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .kanji-tile {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+  .kanji-progress i {
+    outline: 1px solid GrayText;
+  }
+  .kanji-progress i.done {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+.d-group {
+  margin-block: 18px 6px;
+}
+.filters button {
+  color: var(--quiet);
+  min-height: 42px;
+}
+.filters button[aria-pressed='true'] {
+  background: var(--soft);
+  color: color-mix(in srgb, var(--accent) 75%, var(--ink));
+}
+#profile .settings-toggles .set-row {
+  padding: 12px;
+  line-height: 1.35;
+}
+#profile :is(.history, .awards, .lesson-source) {
+  border-radius: 20px;
+}
+#profile .award {
+  margin-top: 12px;
+}
+.award-next,
+.award-section {
+  color: var(--quiet);
+}
+#profile .award-name {
+  line-height: 1.35;
+}
+#profile .profile-settings-body > div {
+  min-width: 0;
+}
+@media (max-width: 350px) {
+  #profile .settings-toggles {
+    grid-template-columns: 1fr;
+  }
+  .chip {
+    padding-inline: 4px;
+  }
+  .now {
+    padding: 16px;
+  }
+  .kanji-grid {
+    gap: 6px;
+  }
+  .kanji-tile {
+    min-height: 64px;
+    border-radius: 14px;
+  }
+}

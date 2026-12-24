@@ -1,0 +1,526 @@
+/* Lessons: calm prompt, clear states, stable answer geometry. */
+.l-top {
+  gap: 10px;
+  padding-block: 10px 6px;
+}
+.l-top .icon-btn {
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  border-radius: 50%;
+}
+.l-top .icon-btn svg {
+  width: 21px;
+  height: 21px;
+}
+.l-top .icon-btn:not([data-lg-entered]),
+.l-top .icon-btn[data-lg-fallback],
+.solid-controls .l-top .icon-btn {
+  background: var(--surface);
+}
+#unit .bar {
+  height: 6px;
+}
+#unit .topic {
+  padding: 14px;
+  gap: 12px;
+}
+#unit .topic .nm {
+  align-items: baseline;
+}
+#unit .topic .glyph {
+  width: 48px;
+  height: 48px;
+}
+.vocab-table td {
+  padding-inline: 6px;
+}
+.vocab-table td strong {
+  line-height: 1.35;
+}
+.intro-n {
+  margin-bottom: 0;
+  font-size: 14px;
+  text-wrap: balance;
+  padding-inline: 8px;
+}
+
+.l-top .prog {
+  height: 10px;
+}
+.prog i:not(.on-fire) {
+  background: linear-gradient(95deg, var(--good), color-mix(in srgb, var(--good) 64%, #4fded1));
+  box-shadow: none;
+}
+.l-sub {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.45;
+}
+.l-sub .combo {
+  color: color-mix(in srgb, var(--fire) 64%, var(--ink));
+}
+.q-kind {
+  font-size: clamp(18px, 5vw, 22px);
+  line-height: 1.25;
+  letter-spacing: -0.25px;
+}
+.q > .intro {
+  background:
+    radial-gradient(ellipse at top right, var(--soft), transparent 70%),
+    linear-gradient(150deg, var(--paper), var(--card));
+  border: 0;
+  border-radius: 26px;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 8px 24px #23266409;
+  overflow-wrap: anywhere;
+}
+.q > .intro::before {
+  inset: 0 0 auto;
+  height: 96px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  opacity: 0.14;
+}
+.intro .kana {
+  font-size: clamp(38px, 11vw, 54px);
+  line-height: 1.24;
+}
+.intro .tr {
+  font-size: 24px;
+}
+.intro .note,
+.intro .romaji {
+  font-weight: 500;
+  line-height: 1.35;
+}
+.intro .example {
+  gap: 6px 12px;
+}
+.example .jp {
+  font-size: 18px;
+  line-height: 1.45;
+}
+.q .say,
+.recap .say {
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+}
+.q .say {
+  box-shadow:
+    inset 0 1px 1px #ffffff42,
+    0 2px 6px #32336712;
+}
+.q .say svg {
+  width: 23px;
+}
+.q .example .say {
+  background: var(--surface);
+  color: var(--quiet);
+}
+.prompt .big {
+  line-height: 1.24;
+}
+.q:has(> .opts) > .prompt {
+  gap: 14px;
+}
+.opts.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.opt,
+.pair {
+  border-radius: 18px;
+  line-height: 1.3;
+}
+.opt {
+  padding-inline: 16px;
+  gap: 10px;
+}
+.opt .n {
+  border: 0;
+  background: var(--card);
+  color: var(--quiet);
+  border-radius: 8px;
+}
+.opts:not(.two) .opt::after {
+  content: '';
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--muted) 40%, transparent);
+}
+.opts:not(.two) .opt[aria-pressed='true']:not(.bad, .ok)::after {
+  box-shadow: inset 0 0 0 6px var(--accent);
+  background: var(--card);
+}
+.opts:not(.two) .opt.ok::after {
+  content: '✓';
+  box-shadow: none;
+  font-weight: 800;
+}
+.opts:not(.two) .opt.bad::after {
+  content: '×';
+  box-shadow: none;
+  font-size: 22px;
+}
+.opt[aria-pressed='true']:not(.bad, .ok),
+.pair[aria-pressed='true']:not(.bad, .ok) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--soft);
+  transform: none;
+}
+.opt[aria-pressed='true'] .n {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.opts.two .opt {
+  justify-content: center;
+  text-align: center;
+  padding: 12px 8px;
+  position: relative;
+}
+.opts.two .opt:is(.ok, .bad)::after {
+  position: absolute;
+  right: 5px;
+  top: 3px;
+  font-size: 13px;
+  font-weight: 800;
+  content: '✓';
+}
+.opts.two .opt.bad::after {
+  content: '×';
+}
+.btn.say {
+  isolation: isolate;
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .say.playing::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px currentColor;
+    animation: sound-ring 0.4s ease-out both;
+  }
+}
+@keyframes sound-ring {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1.34);
+    opacity: 0;
+  }
+}
+/* Use one row before and after checking. The question keeps its scroll area
+   and long corrections scroll independently beside the next action. */
+.l-foot {
+  --action-height: 52px;
+  --action-inset: 12px;
+  --writing-space: 80px;
+  --bottom-gap: 24px;
+  padding-bottom: calc(var(--bottom-gap) - var(--action-inset) + env(safe-area-inset-bottom, 0px));
+}
+.l-foot-in {
+  height: calc(2 * var(--action-inset) + var(--action-height));
+  align-items: center;
+  gap: 12px;
+}
+.l-feedback {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-block: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.l-feedback .msg {
+  min-width: 0;
+  margin-block: auto;
+  overflow-wrap: anywhere;
+}
+.l-foot:is(.ok, .bad) #act {
+  width: auto;
+  min-width: 32%;
+  max-width: 48%;
+  padding-inline: 12px;
+}
+/* The pad always has a hint/counter row, even before the last stroke. */
+#lesson:has(.kanji-pad) .l-foot {
+  --action-inset: 0px;
+}
+#lesson:has(.kanji-pad) .l-foot-in {
+  height: calc(var(--writing-space) + var(--action-height));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+#lesson:has(.kanji-pad) .l-feedback {
+  flex: none;
+  height: var(--writing-space);
+}
+#lesson:has(.kanji-pad) #act {
+  width: 100%;
+  max-width: none;
+}
+.l-foot.writing .msg {
+  flex: 1;
+}
+.l-foot.bad .msg {
+  display: block;
+}
+.l-foot.bad .msg b {
+  font-size: 17px;
+  margin-inline-end: 8px;
+}
+.l-foot.bad .contrast {
+  margin-top: 2px;
+}
+.l-foot.bad .pair-tip {
+  margin-top: 4px;
+  padding-block: 4px;
+}
+.l-sub {
+  white-space: nowrap;
+}
+.l-sub .combo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 375px) {
+  .l-sub {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .l-foot:is(.ok, .bad) {
+    animation: feedback-enter var(--motion-enter) var(--motion-out) both;
+  }
+}
+@keyframes feedback-enter {
+  from {
+    transform: translateY(var(--motion-step));
+    opacity: 0;
+  }
+}
+
+#act,
+.r-foot .btn-main,
+#dTrain {
+  border-radius: 18px;
+  min-height: var(--action-height, 52px);
+}
+#act {
+  flex: none;
+}
+#act:enabled,
+.r-foot .btn-main,
+#dTrain {
+  box-shadow:
+    var(--glint),
+    0 5px 16px -6px #34399366;
+}
+.l-foot.ok,
+.l-foot.bad {
+  border-radius: 24px 24px 0 0;
+}
+.l-foot.ok #act {
+  background: color-mix(in srgb, var(--good) 77%, var(--ink));
+  box-shadow: var(--glint);
+}
+.l-foot.bad #act {
+  background: color-mix(in srgb, var(--bad) 80%, var(--ink));
+  box-shadow: var(--glint);
+}
+.l-foot .msg b {
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: -0.25px;
+}
+.l-foot .msg span {
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.l-foot.ok .msg > span {
+  text-wrap: balance;
+}
+dialog,
+.pick {
+  overscroll-behavior: contain;
+}
+.auth-dialog::backdrop {
+  background: #0b0e244d;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.auth-dialog {
+  box-shadow:
+    var(--glint),
+    0 18px 48px #0c0f2826;
+}
+@media (hover: hover) {
+  .topic:hover,
+  #lessons .topic:not(.current):hover,
+  .d-row:hover,
+  .kanji-tile:hover,
+  .icon-btn:hover {
+    background: var(--soft);
+  }
+  .opt:not(:disabled, [aria-pressed='true']):hover,
+  .pair:not(:disabled, [aria-pressed='true']):hover {
+    background: var(--sel-bg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #smartBtn {
+    transition-property: transform, box-shadow;
+  }
+  #smartBtn::after,
+  .award-name,
+  .awards summary::after,
+  .opt::after {
+    transition:
+      transform 0.2s var(--ease-out),
+      box-shadow 0.16s;
+  }
+  @media (hover: hover) {
+    #smartBtn:hover::after {
+      transform: translateX(3px);
+    }
+  }
+  .btn:not(:disabled):active,
+  .icon-btn:active,
+  .kanji-tile:active {
+    transform: scale(0.97);
+  }
+  .opt,
+  .pair,
+  #act {
+    transition:
+      background-color 0.15s,
+      box-shadow 0.16s,
+      color 0.15s,
+      transform 0.15s var(--ease-out);
+  }
+  .q > .opts .opt {
+    animation: option-in 0.21s var(--ease-out) backwards;
+  }
+  .q > .opts .opt:nth-child(2) {
+    animation-delay: 24ms;
+  }
+  .q > .opts .opt:nth-child(3) {
+    animation-delay: 42ms;
+  }
+  .q > .opts .opt:nth-child(4) {
+    animation-delay: 58ms;
+  }
+  .q > .opts .opt.bad {
+    animation: shake 0.3s;
+  }
+  .q > .opts .opt[aria-pressed='true']:not(.bad, .ok)::after {
+    animation: dot-in 0.22s var(--ease-out);
+  }
+  #profilePreferences {
+    animation: option-in 0.22s var(--ease-out);
+  }
+  .l-foot.bad .msg {
+    animation: reward-rise 0.22s var(--ease-out);
+  }
+}
+@keyframes option-in {
+  from {
+    transform: translateY(7px);
+    opacity: 0.3;
+  }
+}
+@keyframes dot-in {
+  from {
+    transform: scale(0.64);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+}
+@media (max-height: 710px) {
+  .l-top {
+    padding-block: 4px;
+  }
+  .q > .intro {
+    padding: 14px;
+    gap: 4px;
+  }
+  .q > .intro .kana {
+    font-size: 36px;
+  }
+  .q .say {
+    height: 44px;
+    width: 44px;
+  }
+  .q:has(> .opts) > .prompt {
+    gap: 6px;
+  }
+  .l-foot.bad .msg span {
+    line-height: 1.25;
+  }
+  .l-foot.bad .msg .jp {
+    font-size: 16px;
+  }
+  .l-foot {
+    --action-height: 48px;
+    --writing-space: 70px;
+    --bottom-gap: 12px;
+  }
+}
+@media (max-width: 359px) {
+  .l-foot .msg span:not(.jp) {
+    font-size: 14px;
+  }
+  .l-foot:is(.ok, .bad) #act {
+    font-size: 15px;
+    padding-inline: 10px;
+  }
+}
+@media (max-height: 630px) {
+  .l-body {
+    padding-block: 2px 8px;
+  }
+  .q:has(> .opts) {
+    --question-gap: 6px;
+  }
+  .opts {
+    gap: 6px;
+  }
+  .prompt .big:not(.sent) {
+    font-size: 32px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .auth-dialog::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .now::before,
+  .personal::before,
+  .q > .intro::before,
+  .finish-hero::before {
+    display: none;
+  }
+}
+
+/* Classic scrollbars must reserve the same space on short and long sections. */
+#unit > .scroll {
+  scrollbar-gutter: stable;
+}
+@supports not (scrollbar-gutter: stable) {
+  #unit > .scroll {
+    overflow-y: scroll;
+  }
+}

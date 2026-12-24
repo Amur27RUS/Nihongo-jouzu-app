@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily VPS report at 22:00 Moscow
+[Timer]
+OnCalendar=*-*-* 22:00:00 Europe/Moscow
+AccuracySec=1
+Persistent=false
+[Install]
+WantedBy=timers.target

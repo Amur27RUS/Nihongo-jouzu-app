@@ -6,13 +6,13 @@ A mobile-friendly app for drilling Japanese vocabulary and grammar from **Genki 
 
 ## ✨ Features
 
-- **Lessons and topics**: Basics (numbers) and Lessons 1, 3, 4, and 5 — 263 words.
+- **Lessons and topics**: Basics (numbers) and Lessons 1, 3, 4, and 5 — 291 words.
 - **Duolingo-style practice**: hearts, XP, combos, and daily streaks. A topic is completed only after a mistake-free run.
 - **New-word introductions** before the first question.
 - **Spaced repetition**: 1 → 3 → 7 → 14 → 30 → 60 days.
 - **Grammar**: tap-through notes and exercises covering fill-in-the-blank questions, word order, verb and adjective conjugation, and 〜ましょう / 〜ませんか.
 - **Dictionary** with search, lesson filters, and a “Show kanji” toggle.
-- **Profile**: streak, total XP, daily XP charts (7 / 14 / 30 days), and Russian, English, or Japanese interface language.
+- **Profile**: streak, total XP, a 20-week activity grid, achievements, and Russian, English, or Japanese interface language.
 - **Accounts**: registration and sign-in with a username and a permanent secret code, with sign-out available in the profile. Each account has separate progress stored in SQLite and synced across devices.
 - Light and dark themes.
 - **Progress backups**: export to JSON and restore on another device from the profile.
@@ -24,10 +24,9 @@ To use accounts and progress sync, run the app with its backend (Python 3.9+):
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-python3 tools/build.py
 .venv/bin/python -m server.app
 ```
-Open `http://127.0.0.1:8765/`, then go to **Profile → Sign in → Create account**. Usernames must contain 3–32 Latin letters, digits, or underscores (`_`), and are case-insensitive. Permanent secret codes must contain 4–128 characters and must be entered twice during registration. Self-service recovery for forgotten codes is not yet available.
+Open `http://127.0.0.1:8765/`, then go to **Profile → Sign in → Create account**. Usernames must contain 3–32 Latin letters, digits, or underscores (`_`), and are case-insensitive. New accounts use a four-digit password entered once. To sign in with an older password containing letters or more than four digits, paste the full password into the code field. Self-service recovery for forgotten codes is not yet available.
 
 The backend stores accounts, sessions, and progress in `instance/nihongo.sqlite3`. This file and the local Python environment are excluded from Git. Codes are stored using PBKDF2-HMAC-SHA256 with individual random salts and 600,000 iterations. Sessions use random tokens in HttpOnly/SameSite cookies and expire after 30 days. The server rate-limits repeated sign-in attempts.
 
@@ -45,32 +44,60 @@ Restoring a backup **replaces** current progress, including the server copy when
 
 ```text
 index.html                  Built app (a single file)
-src/template.html           Markup and styles
+src/template.html           Page markup and bundle insertion points
 src/data.js                 Course: lessons, topics, vocabulary, notes, exercises
 src/words-en.js              English vocabulary and title translations
 src/i18n.js                  Interface strings in three languages
-src/app.js                  App logic, sign-in, and sync
+src/app.js                  Startup, navigation bindings and keyboard shortcuts
+src/core/                   Course model, language, progress, persistence, API and sync
+src/lesson/                 Planning, scoring, question controls, handwriting and results
+src/screens/                Home, unit, notes, kanji catalogue and dictionary
+src/profile/                Profile, account forms, achievements and backups
+src/ui/                     Shared dialogs, buttons, progress indicators, sound and motion
+src/glass.js                Moerat surfaces, pointer interaction and rendering lifecycle
+src/styles/main.css         CSS entry point with explicit import order
+src/vendor/moerat.md        How to rebuild the bundled Liquid Glass renderer
 server/app.py               Flask backend: accounts, sessions, SQLite, progress and admin APIs
 server/monitor.html         VPS dashboard and user administration
 server/static/globe.js      Interactive VPN connection globe
 requirements.txt            Backend dependencies
 tests/                      Backend tests
-tools/accounts.browser.cjs  Optional account browser checks (Playwright)
+tools/accounts.browser.cjs  Account browser checks (Playwright Core)
+tools/design.browser.cjs    Cold load, kanji layout and keyboard checks (playwright-core and Chrome)
+tools/glass.browser.cjs     Responsive layout and drag checks (playwright-core and Chrome, mocked API)
+tools/lessons.browser.cjs   Course traversal, retry and completion checks (same setup)
 src/backup.js               Backup format, validation, and restoration
 src/legacy-v1.json          Original word order for migrating old progress; do not change
 tools/build.py              Builds index.html from src/
 tools/check.js              Script, word ID, translation, and interface key checks
-tools/backup.test.js        Backup tests (Node.js 18+)
+tools/backup.test.js        Backup tests
 ```
 
-After editing files in `src/`:
+### Development and verification
+
+The checked-in page works without Node. To edit it, use Node 24 LTS, the Python environment above and local Google Chrome for browser tests. Install the pinned tools with npm. Build from the repository root and include the regenerated `index.html` in the same commit as its sources.
 
 ```sh
-python3 tools/build.py
-node tools/check.js
-node --test tools/backup.test.js
-.venv/bin/python -m unittest discover -s tests -v
+source .venv/bin/activate
+npm ci
+npm run build
+npm run lint
+npm run format:check
+npm test
+python -m unittest discover -s tests
+npm run test:browser
 ```
+
+Use `npm run format` to apply formatting to application modules, styles and tests. Course tables, generated assets, HTML and vendored code are excluded. The browser suite creates disposable local SQLite databases for account and sync checks. The workflow also rejects stale builds and circular imports.
+
+### Architecture
+
+Keep course data and the v2 backup format stable. The page loads the data tables before the bundled ES modules. Add new interface strings in all three dictionaries in `src/i18n.js`. Reuse the controls in `src/ui/` and the theme tokens in `src/styles/base.css`.
+
+- `lesson/plan.js` chooses questions. `lesson/scoring.js` updates the supplied lesson and progress without rendering. `lesson/feedback.js` and `lesson/results.js` present the outcome.
+- `core/session.js` owns the current account and progress. Persist changes with `save()` so the dictionary cache is invalidated and sync is scheduled. A reset or restore starts a new epoch and invalidates earlier lessons.
+- `core/sync.js` merges server revisions and other tabs. One tab can reuse the device XP counter while it holds a Web Lock. Concurrent tabs and browsers without locks use separate counters. The merge takes the maximum per writer, preserving totals on retries.
+- `npm run perf` measures synchronous handler and layout time in local Chrome after warmup. To compare builds on the same machine, run `npm run perf -- path/to/previous.html index.html`. This does not measure paint time or real-device frame rates.
 
 ## ➕ Adding vocabulary
 

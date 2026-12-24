@@ -1,11 +1,16 @@
 // Portable progress only: preferences and the current device identity stay local.
 window.TANGO_BACKUP = (() => {
   const MAX_BYTES = 5 * 1024 * 1024;
-  const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-  const integer = value => Number.isSafeInteger(value) && value >= 0;
-  const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-  const assert = condition => { if (!condition) throw new Error('Invalid progress backup'); };
+  const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const integer = (value) => Number.isSafeInteger(value) && value >= 0;
+  const date = (value) =>
+    typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+  const assert = (condition) => {
+    if (!condition) throw new Error('Invalid progress backup');
+  };
   function validate(s) {
     assert(object(s) && s.v === 2 && integer(s.epoch));
     for (const key of ['words', 'dev', 'days', 'passed']) assert(object(s[key]));
@@ -31,7 +36,11 @@ window.TANGO_BACKUP = (() => {
     return validate(file.progress);
   }
   function stringify(progress) {
-    const text = JSON.stringify({ app: 'genki-drill', version: 1, exportedAt: new Date().toISOString(), progress }, null, 2);
+    const text = JSON.stringify(
+      { app: 'genki-drill', version: 1, exportedAt: new Date().toISOString(), progress },
+      null,
+      2
+    );
     parse(text); // Never export a backup that this version cannot restore.
     return text;
   }

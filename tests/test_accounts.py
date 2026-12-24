@@ -1,10 +1,11 @@
+import hashlib
 import json
 import sqlite3
 import tempfile
 import time
 import unittest
 from pathlib import Path
-from server.app import create_app, COOKIE
+from server.app import create_app, COOKIE, ITERATIONS
 
 
 class AccountTests(unittest.TestCase):
@@ -22,7 +23,7 @@ class AccountTests(unittest.TestCase):
         return (client or self.client).post('/api/' + path, json=data, headers=self.headers if headers is None else headers)
 
     def register(self, name='learner', client=None):
-        r = self.post('register', {'login': name, 'code': 'secret-code-123'}, client)
+        r = self.post('register', {'login': name, 'code': '0123'}, client)
         self.assertEqual(r.status_code, 201)
         return r.json['user']
 
@@ -43,7 +44,7 @@ class AccountTests(unittest.TestCase):
         self.client.set_cookie(COOKIE, token)
         self.assertIsNone(self.client.get('/api/session').json['user'])
         self.assertEqual(self.post('login', {'login': 'LEARNER', 'code': 'wrong-code'}).status_code, 401)
-        r = self.post('login', {'login': 'LEARNER', 'code': 'secret-code-123'})
+        r = self.post('login', {'login': 'LEARNER', 'code': '0123'})
         self.assertEqual(r.status_code, 200)
         self.assertNotEqual(self.client.get_cookie(COOKIE).value, token)
         self.assertIn('HttpOnly', r.headers['Set-Cookie'])
@@ -57,15 +58,25 @@ class AccountTests(unittest.TestCase):
             rows = db.execute('SELECT salt, code_hash FROM users').fetchall()
             self.assertNotEqual(rows[0][0], rows[1][0])
             self.assertNotEqual(rows[0][1], rows[1][1])
-            self.assertNotIn('secret-code-123', str(rows))
+            self.assertTrue(all(digest != '0123' for _, digest in rows))
             self.assertNotIn(token, str(db.execute('SELECT * FROM sessions').fetchall()))
 
     def test_unique_case_insensitive_login_and_input_limits(self):
         self.register()
-        self.assertEqual(self.post('register', {'login': 'LEARNER', 'code': 'secret-code-123'}).status_code, 409)
-        for login, code in [('ab', 'long-code'), ('bad name', 'long-code'), ('японский', 'long-code'), ('valid', '123'), ('valid', 'x' * 129)]:
+        self.assertEqual(self.post('register', {'login': 'LEARNER', 'code': '0123'}).status_code, 409)
+        for login, code in [('ab', '1234'), ('bad name', '1234'), ('японский', '1234'), ('valid', '123'), ('valid', '12345'), ('valid', '12a4'), ('valid', '１２３４'), ('valid', 'x' * 129)]:
             self.assertEqual(self.post('register', {'login': login, 'code': code}).status_code, 400)
         self.assertEqual(self.post('register', []).status_code, 400)
+
+    def test_existing_long_password_still_requires_the_full_password(self):
+        creds = {'login': 'legacy', 'code': 'previous-password'}
+        with sqlite3.connect(self.database) as db:
+            salt = bytes(range(16))
+            digest = hashlib.pbkdf2_hmac('sha256', creds['code'].encode(), salt, ITERATIONS)
+            db.execute('INSERT INTO users (id, login, salt, code_hash) VALUES (?, ?, ?, ?)',
+                       ('abcd' * 8, creds['login'], salt.hex(), digest.hex()))
+        self.assertEqual(self.post('login', {**creds, 'code': 'prev'}).status_code, 401)
+        self.assertEqual(self.post('login', creds).status_code, 200)
 
     def test_four_character_code_registration_and_login(self):
         creds = {'login': 'shortcode', 'code': '1234'}
@@ -106,7 +117,7 @@ class AccountTests(unittest.TestCase):
         self.assertIsNone(self.client.get('/api/session').json['progress'])
 
     def test_csrf_and_static_file_allowlist(self):
-        data = {'login': 'learner', 'code': 'secret-code-123'}
+        data = {'login': 'learner', 'code': '0123'}
         self.assertEqual(self.post('register', data, headers={}).status_code, 403)
         self.assertEqual(self.post('register', data, headers={**self.headers, 'Origin': 'https://evil.example'}).status_code, 403)
         self.assertEqual(self.post('register', data, headers={**self.headers, 'Sec-Fetch-Site': 'cross-site'}).status_code, 403)
@@ -127,10 +138,27 @@ class AccountTests(unittest.TestCase):
 
     def test_secure_cookie_for_https(self):
         self.app.config.update(COOKIE_SECURE=True, PUBLIC_ORIGIN='https://localhost')
-        r = self.client.post('/api/register', base_url='https://localhost', json={'login': 'learner', 'code': 'secret-code-123'},
+        r = self.client.post('/api/register', base_url='https://localhost', json={'login': 'learner', 'code': '0123'},
                              headers={**self.headers, 'Origin': 'https://localhost'})
         self.assertEqual(r.status_code, 201)
         self.assertIn('Secure;', r.headers['Set-Cookie'])
+
+    def test_shared_progress_from_second_allowed_origin(self):
+        self.app.config['APP_ORIGINS'] = {'https://second.example'}
+        user = self.register()
+        self.assertEqual(self.put(user, self.progress()).status_code, 200)
+        second = self.app.test_client()
+        headers = {**self.headers, 'Origin': 'https://second.example'}
+        login = self.post('login', {'login':'learner', 'code':'0123'}, client=second, headers=headers)
+        self.assertEqual(login.status_code, 200)
+        self.assertEqual(second.get('/api/progress', headers={'X-Nihongo-User':user['id']}).json['progress'], self.progress())
+        saved = second.put('/api/progress', json={'progress': self.progress(25), 'revision': 1},
+                           headers={**headers, 'X-Nihongo-User':user['id']})
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual(self.client.get('/api/progress', headers={'X-Nihongo-User':user['id']}).json['progress'], self.progress(25))
+        rejected = second.put('/api/progress', json={'progress': self.progress(99), 'revision': 2},
+                              headers={**headers, 'Origin':'https://evil.example', 'X-Nihongo-User':user['id']})
+        self.assertEqual(rejected.status_code, 403)
 
 
 if __name__ == '__main__':

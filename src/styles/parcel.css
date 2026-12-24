@@ -1,0 +1,305 @@
+/* One em is the width of the box. All four faces share the same hinge height. */
+.parcel-scene {
+  position: relative;
+  font-size: min(49cqw, 52cqh, 204px);
+  width: 2em;
+  height: 1.9em;
+}
+#parcelStage {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: 36%;
+  font-size: inherit;
+  background: none;
+  touch-action: none;
+  cursor: grab;
+  perspective: 6.4em;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#parcelStage:active {
+  cursor: grabbing;
+}
+#parcelStage * {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.parcel-float,
+#parcel {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.parcel-scene::before {
+  content: '';
+  position: absolute;
+  width: 1.34em;
+  height: 0.16em;
+  left: 50%;
+  top: 92%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--chart) 30%, transparent),
+    transparent 70%
+  );
+}
+.parcel-face,
+.parcel-floor,
+.parcel-flap {
+  --side: 0deg;
+  position: absolute;
+  width: 1.004em;
+  left: calc(50% - 0.502em);
+  top: 49%;
+  height: 0.56em;
+  border-radius: 0.022em;
+  transform: rotateY(var(--side)) translateZ(0.5em);
+  background:
+    linear-gradient(90deg, #ffefae45, transparent 4%, transparent 96%, #8c381036),
+    linear-gradient(180deg, #b16336, #f7b76d 30%, #e99550 85%, #d87a40);
+  box-shadow:
+    inset 0 0.011em 0.007em #ffdf97,
+    inset 0 -0.012em 0.016em #9243224d;
+}
+.parcel-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(#813c1961, transparent 35%);
+  backface-visibility: hidden;
+}
+.parcel-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, #92462a0b 0 1px, transparent 1px 3px);
+  border-radius: inherit;
+}
+.parcel-floor {
+  height: 1em;
+  transform-origin: top;
+  transform: translateY(0.558em) translateZ(-0.5em) rotateX(90deg);
+  background: #8d482e;
+}
+.parcel-left,
+.flap-left {
+  --side: -90deg;
+}
+.parcel-back,
+.flap-back {
+  --side: 180deg;
+}
+.parcel-right,
+.flap-right {
+  --side: 90deg;
+}
+.parcel-right,
+.parcel-left {
+  background: linear-gradient(180deg, #88432d, #c97340 37%, #d88347 87%, #b45635);
+}
+.parcel-kitten {
+  isolation: isolate;
+  position: absolute;
+  width: 1.04em;
+  height: 1.04em;
+  top: 14%;
+  left: 24%;
+}
+.parcel-kitten img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.parcel-kitten img:last-child {
+  opacity: 0;
+  /* Keep the combined alpha constant while the two faces crossfade. */
+  mix-blend-mode: plus-lighter;
+}
+.parcel-kitten.faces-ready.happy img:first-child {
+  opacity: 0;
+}
+.parcel-kitten.faces-ready.happy img:last-child {
+  opacity: 1;
+}
+.parcel-tape {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 40%;
+  width: 20%;
+  background: linear-gradient(90deg, #ffebac9c, #fbe2a8b8, #fff4c285);
+  border-inline: 1px solid #fff4bb42;
+}
+.parcel-label {
+  position: absolute;
+  width: 0.49em;
+  height: 0.236em;
+  left: 0.085em;
+  top: 0.22em;
+  transform: rotate(-7deg);
+  box-shadow: 0 0.008em 0.02em #77371547;
+  border-radius: 0.025em;
+}
+.parcel-label svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.parcel-paw {
+  position: absolute;
+  width: 0.3em;
+  height: 0.3em;
+  top: 0.17em;
+  left: 0.28em;
+  color: #844129;
+  transform: rotate(9deg);
+}
+.parcel-up,
+.parcel-mark {
+  position: absolute;
+  inset: 18% 0 0;
+  display: grid;
+  place-items: center;
+  font: 900 0.22em/1 var(--font-jp);
+  color: #894325;
+}
+.parcel-flap {
+  height: 0.225em;
+  transform-origin: top;
+  transform: rotateY(var(--side)) translateZ(0.5em) rotateX(120deg);
+  background: linear-gradient(#e69a51, #ffcf82 18%, #ffdb98 92%, #f7ad5c);
+  box-shadow:
+    inset 0 -0.017em 0.008em #ae5932,
+    inset 0 0.012em 0.012em #ffeaaa;
+}
+.flap-right {
+  transform: rotateY(90deg) translateZ(0.5em) rotateX(92deg);
+}
+.flap-front,
+.flap-back {
+  height: 0.18em;
+  transform: rotateY(var(--side)) translateZ(0.5em) rotateX(66deg);
+  background: linear-gradient(#ffca78, #ffe19a);
+  box-shadow:
+    inset 0 -0.022em 0.01em #ce7740,
+    inset 0 0.014em 0.009em #fff0b5,
+    0 0.018em 0.018em #79350d45;
+}
+.flap-back {
+  transform: rotateY(180deg) translateZ(0.5em) rotateX(125deg);
+}
+.parcel-orbit {
+  position: absolute;
+  inset: 33% 1%;
+  border: 1.5px solid #fffc;
+  border-radius: 50%;
+  transform: rotate(-24deg);
+  mask: linear-gradient(160deg, #000 20%, transparent 48%, #000);
+}
+.parcel-orbit::after,
+.parcel-orbit::before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  width: 0.075em;
+  height: 0.075em;
+  top: 30%;
+  left: -1%;
+  background: radial-gradient(circle at 30% 20%, #fff, #aa91ff 55%, #7054d8);
+  box-shadow: 0 0.015em 0.025em #6355cc33;
+}
+.parcel-orbit::after {
+  top: 63%;
+  left: 96%;
+  width: 0.05em;
+  height: 0.05em;
+  background: radial-gradient(circle at 30% 20%, #fff, #ffca67 55%, #ea8a2c);
+}
+.parcel-stars i {
+  position: absolute;
+  top: 25%;
+  left: 10%;
+  width: 0.16em;
+  height: 0.19em;
+  background: linear-gradient(120deg, #fff3aa 25%, #ffb542 67%, #f5893a);
+  clip-path: polygon(50% 0, 64% 34%, 100% 50%, 64% 65%, 50% 100%, 36% 65%, 0 50%, 36% 34%);
+  transform: rotate(-10deg);
+}
+.parcel-stars i:nth-child(2) {
+  top: 20%;
+  left: 20%;
+  background: white;
+  scale: 0.52;
+}
+.parcel-stars i:nth-child(3) {
+  top: 25%;
+  left: 80%;
+  background: white;
+  scale: 0.8;
+  rotate: 18deg;
+}
+.parcel-stars i:nth-child(4) {
+  top: 75%;
+  left: 84%;
+  scale: 0.68;
+  rotate: 24deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .parcel-float {
+    animation: parcel-drift 4.6s ease-in-out infinite;
+  }
+  .parcel-scene::before {
+    animation: parcel-shadow 4.6s ease-in-out infinite;
+  }
+  .parcel-stars i {
+    animation: parcel-twinkle 3s ease-in-out infinite alternate;
+  }
+  .parcel-stars i:nth-child(even) {
+    animation-delay: -2s;
+  }
+  .parcel-kitten img {
+    transition: opacity 160ms ease-in-out;
+  }
+}
+@keyframes parcel-drift {
+  0%,
+  100% {
+    transform: translateY(0.022em);
+  }
+  50% {
+    transform: translateY(-0.04em);
+  }
+}
+@keyframes parcel-shadow {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateX(-50%) scale(0.83);
+  }
+}
+@keyframes parcel-twinkle {
+  from {
+    opacity: 0.65;
+    transform: rotate(-18deg) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(10deg);
+  }
+}

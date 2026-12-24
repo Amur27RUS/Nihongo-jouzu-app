@@ -1,0 +1,7 @@
+src/vendor/
+src/*.json
+src/*.html
+src/data.js
+src/kanji-strokes.js
+src/words-en.js
+src/examples.js

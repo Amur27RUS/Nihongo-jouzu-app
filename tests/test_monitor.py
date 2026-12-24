@@ -20,7 +20,7 @@ class MonitorTests(unittest.TestCase):
         self.temp.cleanup()
 
     def login_owner(self):
-        r = self.client.post('/api/register', json={'login': 'owner', 'code': 'testcode'}, headers={'X-Nihongo-Request': '1'})
+        r = self.client.post('/api/register', json={'login': 'owner', 'code': '4422'}, headers={'X-Nihongo-Request': '1'})
         self.assertEqual(r.status_code, 201)
         self.app.config['MONITOR_ADMINS'] = {r.json['user']['id']}
 
@@ -31,7 +31,7 @@ class MonitorTests(unittest.TestCase):
     def test_unauthenticated_and_normal_accounts_cannot_read_metrics(self):
         self.snapshot.write_text(json.dumps(self.data()))
         self.assertEqual(self.client.get('/api/monitor').status_code, 401)
-        self.client.post('/api/register', json={'login': 'learner', 'code': 'testcode'}, headers={'X-Nihongo-Request': '1'})
+        self.client.post('/api/register', json={'login': 'learner', 'code': '4422'}, headers={'X-Nihongo-Request': '1'})
         r = self.client.get('/api/monitor')
         self.assertEqual(r.status_code, 403)
         self.assertNotIn('192.0.2.1', r.text)
@@ -73,7 +73,7 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(self.client.get('/api/monitor/users').status_code, 401)
         self.login_owner()
         other = self.app.test_client()
-        other.post('/api/register', json={'login': 'learner', 'code': 'secretcode'}, headers={'X-Nihongo-Request': '1'})
+        other.post('/api/register', json={'login': 'learner', 'code': '7134'}, headers={'X-Nihongo-Request': '1'})
         self.assertEqual(other.get('/api/monitor/users').status_code, 403)
         response = self.client.get('/api/monitor/users')
         self.assertEqual(response.status_code, 200)
@@ -90,7 +90,7 @@ class MonitorTests(unittest.TestCase):
         self.login_owner()
         self.snapshot.write_text(json.dumps(self.data()))
         other = self.app.test_client()
-        other.post('/api/register', json={'login': 'learner', 'code': 'secretcode'}, headers={'X-Nihongo-Request': '1'})
+        other.post('/api/register', json={'login': 'learner', 'code': '7134'}, headers={'X-Nihongo-Request': '1'})
         url = '/api/monitor/users/learner/admin'
         headers = {'X-Nihongo-Request': '1'}
         self.assertEqual(other.put(url, json={'enabled': True}, headers=headers).status_code, 403)
@@ -107,7 +107,7 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(other.put('/api/monitor/users/owner/admin', json={'enabled': False}, headers=headers).status_code, 403)
         # Role survives application restart and is checked on every request.
         restarted = create_app(dict(self.app.config)).test_client()
-        restarted.post('/api/login', json={'login': 'learner', 'code': 'secretcode'}, headers=headers)
+        restarted.post('/api/login', json={'login': 'learner', 'code': '7134'}, headers=headers)
         self.assertEqual(restarted.get('/api/monitor').status_code, 200)
         self.assertEqual(self.client.put(url, json={'enabled': False}, headers=headers).status_code, 200)
         self.assertEqual(other.get('/api/monitor').status_code, 403)

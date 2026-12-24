@@ -1,0 +1,14 @@
+[Unit]
+Description=Record VPS availability and push service checks to Uptime Kuma
+After=nihongo-monitor.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/uptime-kuma/daily_report.py sample
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/uptime-kuma
+TimeoutStartSec=50
